@@ -9,7 +9,8 @@ backend:
   name: github
   repo: apostoloskaz-hash/asteras-silatwn
   branch: main
-  # base_url: https://YOUR-AUTH-WORKER.workers.dev   # uncomment after deploying the Worker
+  auth_type: additions
+  base_url: https://sveltia-cms-additions.apostolis-kaz.workers.dev
 
 media_folder: public/images/uploads
 public_folder: /images/uploads

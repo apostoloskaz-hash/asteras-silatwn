@@ -1,0 +1,80 @@
+---
+// Base layout: header, footer (with main sponsor logos), SEO tags.
+// Analytics: Cloudflare Web Analytics is added by Cloudflare itself, not here.
+import '../styles/global.css';
+import club from '../data/club.json';
+import { getCollection } from 'astro:content';
+import Sponsors from '../components/Sponsors.astro';
+
+interface Props { title: string; description?: string; image?: string; }
+const { title, description = club.aboutText, image = '/images/og-default.svg' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const sponsors = (await getCollection('sponsors', (s) => s.data.active));
+const mainSponsors = sponsors.filter((s) => s.data.tier === 'Μεγάλος χορηγός');
+const navItems = [
+  ['/', 'Αρχική'], ['/news', 'Νέα'], ['/standings', 'Βαθμολογία'],
+  ['/results', 'Αποτελέσματα'], ['/sponsors', 'Χορηγοί'], ['/contact', 'Επικοινωνία'],
+];
+---
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | {club.name}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:locale" content="el_GR" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">{club.shortName}</a>
+        <button class="menu-toggle" aria-expanded="false" aria-controls="nav" id="menu-btn">Μενού</button>
+        <nav class="nav" id="nav">
+          {navItems.map(([href, label]) => <a href={href}>{label}</a>)}
+        </nav>
+        <div class="social">
+          <a href={club.facebookUrl} target="_blank" rel="noopener" aria-label="Facebook">f</a>
+          <a href={club.instagramUrl} target="_blank" rel="noopener" aria-label="Instagram">ig</a>
+        </div>
+      </div>
+    </header>
+    <script>
+      // Mobile menu toggle.
+      const btn = document.getElementById('menu-btn');
+      const nav = document.getElementById('nav');
+      btn?.addEventListener('click', () => {
+        const open = nav?.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(!!open));
+      });
+    </script>
+    <main class="wrap" style="padding-top:16px">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        {mainSponsors.length > 0 && (
+          <div class="footer-sponsors">
+            <Sponsors sponsors={mainSponsors} />
+          </div>
+        )}
+        <p>
+          {club.name} · {club.league}<br />
+          {club.homeGround}<br />
+          Πηγή αποτελεσμάτων: <a href={club.leagueUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a>
+        </p>
+        <p class="social">
+          <a href={club.facebookUrl} target="_blank" rel="noopener">Facebook</a> ·
+          <a href={club.instagramUrl} target="_blank" rel="noopener">Instagram</a> ·
+          <a href="/contact">Επικοινωνία</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

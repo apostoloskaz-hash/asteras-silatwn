@@ -1,0 +1,8 @@
+{
+  "name": "Παράδειγμα Χορηγού",
+  "logo": "/images/sponsor-placeholder.svg",
+  "website": "https://example.com",
+  "tier": "Χορηγός",
+  "active": true,
+  "order": 10
+}

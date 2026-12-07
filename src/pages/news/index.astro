@@ -1,0 +1,18 @@
+---
+// News list: all published articles, newest first.
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+const news = (await getCollection('news', (n) => !n.data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+<Layout title="Νέα">
+  <h1>Νέα</h1>
+  {news.map((n) => (
+    <a class="card" href={`/news/${n.id}`} style="display:block;text-decoration:none;color:inherit">
+      <strong>{n.data.title}</strong>
+      <p class="muted">{n.data.date.toLocaleDateString('el-GR')}</p>
+      <p>{n.data.summary}</p>
+    </a>
+  ))}
+</Layout>

@@ -1,0 +1,91 @@
+{
+  "source": "ΕΠΣ Χαλκιδικής",
+  "sourceUrl": "https://www.epshalkidikis.gr/results/display_ranking.php?league_id=113",
+  "lastUpdated": "2026-12-07T21:59:18.589Z",
+  "rows": [
+    {
+      "pos": 1,
+      "team": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "points": 13,
+      "played": 5,
+      "won": 4,
+      "drawn": 1,
+      "lost": 0,
+      "gf": 16,
+      "ga": 3,
+      "gd": 13
+    },
+    {
+      "pos": 2,
+      "team": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "points": 12,
+      "played": 5,
+      "won": 4,
+      "drawn": 0,
+      "lost": 1,
+      "gf": 11,
+      "ga": 6,
+      "gd": 5
+    },
+    {
+      "pos": 3,
+      "team": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "points": 9,
+      "played": 5,
+      "won": 3,
+      "drawn": 0,
+      "lost": 2,
+      "gf": 12,
+      "ga": 6,
+      "gd": 6
+    },
+    {
+      "pos": 4,
+      "team": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "points": 8,
+      "played": 5,
+      "won": 2,
+      "drawn": 2,
+      "lost": 1,
+      "gf": 9,
+      "ga": 6,
+      "gd": 3
+    },
+    {
+      "pos": 5,
+      "team": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "points": 7,
+      "played": 6,
+      "won": 2,
+      "drawn": 1,
+      "lost": 3,
+      "gf": 7,
+      "ga": 10,
+      "gd": -3
+    },
+    {
+      "pos": 6,
+      "team": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "points": 0,
+      "played": 4,
+      "won": 0,
+      "drawn": 0,
+      "lost": 4,
+      "gf": 0,
+      "ga": 12,
+      "gd": -12
+    },
+    {
+      "pos": 7,
+      "team": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "points": 0,
+      "played": 4,
+      "won": 0,
+      "drawn": 0,
+      "lost": 4,
+      "gf": 0,
+      "ga": 12,
+      "gd": -12
+    }
+  ]
+}

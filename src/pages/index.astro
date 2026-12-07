@@ -1,0 +1,111 @@
+---
+// Home page: next match, last result, mini standings, news, Instagram, sponsors.
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { standings, results, fixtures, formatGreekDate } from '../lib/data';
+import { isOurTeam } from '../lib/team';
+import club from '../data/club.json';
+import igLatestData from '../data/instagram-latest.json';
+import SponsorSlider from '../components/SponsorSlider.astro';
+import Sponsors from '../components/Sponsors.astro';
+
+const now = new Date();
+const news = (await getCollection('news', (n) => !n.data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+const sponsors = await getCollection('sponsors', (s) => s.data.active);
+const mainSponsors = sponsors.filter((s) => s.data.tier === 'Μεγάλος χορηγός');
+const nextMatch = fixtures.matches
+  .filter((m) => m.date && isOurTeam(m.home) || m.date && isOurTeam(m.away))
+  .filter((m) => m.date && new Date(m.date) >= new Date(now.toISOString().slice(0, 10)))[0];
+const lastMatch = results.matches
+  .filter((m) => isOurTeam(m.home) || isOurTeam(m.away))
+  .filter((m) => m.homeScore !== null)
+  .at(-1);
+const miniTable = standings.rows.slice(0, 5);
+const ours = standings.rows.find((r) => isOurTeam(r.team));
+const igLatest = igLatestData;
+---
+<Layout title="Αρχική">
+  <!-- Main sponsor banner under the header -->
+  {mainSponsors.length > 0 && (
+    <div class="card main-banner">
+      <Sponsors sponsors={mainSponsors.slice(0, 1)} />
+    </div>
+  )}
+
+  <section class="grid-2">
+    <div class="card match-card">
+      <h2>Επόμενος αγώνας</h2>
+      {nextMatch ? (
+        <>
+          <p class="teams">{nextMatch.home} – {nextMatch.away}</p>
+          <p>{formatGreekDate(nextMatch.date + 'T' + (nextMatch.time ?? '00:00') + ':00')}</p>
+          <p class="muted">Γήπεδο: {nextMatch.field ?? 'ανακοινώνεται'}</p>
+        </>
+      ) : <p class="muted">Δεν υπάρχουν προγραμματισμένοι αγώνες ακόμη.</p>}
+    </div>
+
+    <div class="card match-card">
+      <h2>Τελευταίο αποτέλεσμα</h2>
+      {lastMatch ? (
+        <>
+          <p class="teams">{lastMatch.home} {lastMatch.homeScore} – {lastMatch.awayScore} {lastMatch.away}</p>
+          <p class="muted">{new Date(lastMatch.date + 'T12:00:00').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        </>
+      ) : <p class="muted">Δεν υπάρχει αποτέλεσμα ακόμη.</p>}
+      <p><a href="/results">Όλα τα αποτελέσματα →</a></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Βαθμολογία</h2>
+    {miniTable.length ? (
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>#</th><th>Ομάδα</th><th>Αγ.</th><th>Βαθμοί</th></tr></thead>
+          <tbody>
+            {miniTable.map((r) => (
+              <tr class={isOurTeam(r.team) ? 'ours' : ''}>
+                <td>{r.pos}</td><td>{r.team}</td><td>{r.played}</td><td>{r.points}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : <p class="muted">Τα δεδομένα βαθμολογίας θα εμφανιστούν σύντομα.</p>}
+    <p class="muted">Πηγή: <a href={standings.sourceUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a> · Τελευταία ενημέρωση: {formatGreekDate(standings.lastUpdated)}</p>
+    <p><a href="/standings">Πλήρης βαθμολογία →</a></p>
+  </section>
+
+  <section>
+    <h2>Νέα</h2>
+    <div class="grid-2">
+      {news.length ? news.map((n) => (
+        <a class="card" href={`/news/${n.id}`} style="text-decoration:none;color:inherit">
+          <strong>{n.data.title}</strong>
+          <p class="muted">{n.data.date.toLocaleDateString('el-GR')}</p>
+          <p>{n.data.summary}</p>
+        </a>
+      )) : <p class="muted">Δεν υπάρχουν νέα ακόμη.</p>}
+    </div>
+    <p><a href="/news">Όλα τα νέα →</a></p>
+  </section>
+
+  <section class="card">
+    <h2>Instagram</h2>
+    {igLatest.image && (
+      <a href={igLatest.postUrl || club.instagramUrl} target="_blank" rel="noopener">
+        <img src={igLatest.image} alt="Τελευταία ανάρτηση Instagram" loading="lazy" />
+      </a>
+    )}
+    {igLatest.caption && <p>{igLatest.caption}</p>}
+    <p><a href={club.instagramUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Instagram →</a></p>
+  </section>
+
+  <section class="card">
+    <h2>Χορηγοί</h2>
+    <SponsorSlider sponsors={sponsors} />
+    <p><a href="/sponsors">Όλοι οι χορηγοί →</a></p>
+  </section>
+</Layout>

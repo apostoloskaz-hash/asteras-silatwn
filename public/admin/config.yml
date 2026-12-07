@@ -1,0 +1,78 @@
+# CMS configuration (Sveltia CMS, Git-based).
+# Edits made in /admin are committed to GitHub, and Cloudflare Pages rebuilds the site.
+#
+# TODO (setup step): replace OWNER/REPO with the GitHub repository, e.g. "username/asteras-silatwn".
+# TODO (setup step): login uses a Cloudflare Worker (base_url). Until it is deployed,
+# the admin login will not work. See README section "Σύνδεση admin".
+
+backend:
+  name: github
+  repo: apostoloskaz-hash/asteras-silatwn
+  branch: main
+  # base_url: https://YOUR-AUTH-WORKER.workers.dev   # uncomment after deploying the Worker
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  # ---------- Articles ----------
+  - name: news
+    label: Άρθρα
+    folder: src/content/news
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: Τίτλος, name: title, widget: string }
+      - { label: Ημερομηνία, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false }
+      - { label: Σύνοψη (1-2 προτάσεις), name: summary, widget: text, required: false }
+      - { label: Εικόνα εξωφύλλου, name: cover, widget: image, required: false, media_folder: public/images/news, public_folder: /images/news }
+      - { label: Κωδικός YouTube (μόνο το ID, π.χ. dQw4w9WgXcQ), name: youtube, widget: string, required: false }
+      - { label: Πρόχειρο (δεν δημοσιεύεται), name: draft, widget: boolean, default: false }
+      - { label: Κείμενο, name: body, widget: markdown }
+
+  # ---------- Sponsors ----------
+  - name: sponsors
+    label: Χορηγοί
+    folder: src/content/sponsors
+    create: true
+    slug: '{{slug}}'
+    extension: json
+    format: json
+    fields:
+      - { label: Όνομα χορηγού, name: name, widget: string }
+      - { label: Λογότυπο, name: logo, widget: image, media_folder: public/images/sponsors, public_folder: /images/sponsors }
+      - { label: Ιστότοπος (πλήρες link), name: website, widget: string }
+      - label: Κατηγορία
+        name: tier
+        widget: select
+        options: ['Μεγάλος χορηγός', 'Χορηγός']
+      - { label: Ενεργός (εμφανίζεται στο site), name: active, widget: boolean, default: true }
+      - { label: Σειρά εμφάνισης (μικρότερο = πρώτο), name: order, widget: number, default: 100 }
+
+  # ---------- Club info (single file) ----------
+  - name: club
+    label: Στοιχεία συλλόγου
+    files:
+      - name: club
+        label: Στοιχεία & social links
+        file: src/data/club.json
+        fields:
+          - { label: Όνομα συλλόγου, name: name, widget: string }
+          - { label: Σύντομο όνομα, name: shortName, widget: string }
+          - { label: Γήπεδο, name: homeGround, widget: string }
+          - { label: Link χάρτη γηπέδου, name: mapUrl, widget: string }
+          - { label: Τηλέφωνο, name: phone, widget: string, required: false }
+          - { label: Email, name: email, widget: string, required: false }
+          - { label: Facebook (link σελίδας), name: facebookUrl, widget: string }
+          - { label: Instagram (link προφίλ), name: instagramUrl, widget: string }
+          - { label: Κείμενο για τον σύλλογο, name: aboutText, widget: text }
+      - name: instagram
+        label: Τελευταία ανάρτηση Instagram
+        file: src/data/instagram-latest.json
+        fields:
+          - { label: Εικόνα ανάρτησης, name: image, widget: image, required: false, media_folder: public/images/instagram, public_folder: /images/instagram }
+          - { label: Λεζάντα (σύντομη περιγραφή), name: caption, widget: text, required: false }
+          - { label: Σύνδεσμος ανάρτησης (link από Instagram), name: postUrl, widget: string, required: false }
+          - { label: Ημερομηνία ανάρτησης, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false, required: false }

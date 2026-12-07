@@ -1,0 +1,28 @@
+---
+// Full league standings for our group (Β΄ κατηγορία, Νότιος όμιλος).
+import Layout from '../layouts/Layout.astro';
+import { standings, formatGreekDate } from '../lib/data';
+import { isOurTeam } from '../lib/team';
+---
+<Layout title="Βαθμολογία">
+  <h1>Βαθμολογία</h1>
+  <p class="muted">Β΄ κατηγορία, Νότιος όμιλος</p>
+  <section class="card">
+    {standings.rows.length ? (
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>#</th><th>Ομάδα</th><th>Αγ.</th><th>Ν</th><th>Ι</th><th>Η</th><th>ΓΥ</th><th>ΓΚ</th><th>Δ</th><th>Βαθμοί</th></tr></thead>
+          <tbody>
+            {standings.rows.map((r) => (
+              <tr class={isOurTeam(r.team) ? 'ours' : ''}>
+                <td>{r.pos}</td><td>{r.team}</td><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
+                <td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td><td><strong>{r.points}</strong></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : <p class="muted">Τα δεδομένα θα εμφανιστούν σύντομα.</p>}
+    <p class="muted">Πηγή: <a href={standings.sourceUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a> · Τελευταία ενημέρωση: {formatGreekDate(standings.lastUpdated)}</p>
+  </section>
+</Layout>

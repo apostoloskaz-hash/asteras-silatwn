@@ -1,0 +1,282 @@
+{
+  "source": "ΕΠΣ Χαλκιδικής",
+  "sourceUrl": "https://www.epshalkidikis.gr/results/display_schedule.php?league_id=113",
+  "lastUpdated": "2026-12-07T21:59:18.592Z",
+  "matches": [
+    {
+      "round": 7,
+      "date": "2026-11-29",
+      "time": "11:00",
+      "home": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "away": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": "Βραστάμων"
+    },
+    {
+      "round": 7,
+      "date": "2026-11-29",
+      "time": "15:00",
+      "home": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "away": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": "Νέων Σιλάτων"
+    },
+    {
+      "round": 8,
+      "date": "2026-12-13",
+      "time": "11:00",
+      "home": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "away": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": "Ν. Ποτίδαιας"
+    },
+    {
+      "round": 8,
+      "date": "2026-12-13",
+      "time": "15:00",
+      "home": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "away": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": "Νέων Συλλάτων"
+    },
+    {
+      "round": 9,
+      "date": "2026-12-20",
+      "time": "15:00",
+      "home": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "away": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": "Βραστάμων"
+    },
+    {
+      "round": 4,
+      "date": null,
+      "time": null,
+      "home": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "away": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 7,
+      "date": null,
+      "time": null,
+      "home": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "away": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 8,
+      "date": null,
+      "time": null,
+      "home": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "away": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 9,
+      "date": null,
+      "time": null,
+      "home": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "away": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 9,
+      "date": null,
+      "time": null,
+      "home": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "away": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 10,
+      "date": null,
+      "time": null,
+      "home": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "away": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 10,
+      "date": null,
+      "time": null,
+      "home": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "away": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 10,
+      "date": null,
+      "time": null,
+      "home": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "away": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 11,
+      "date": null,
+      "time": null,
+      "home": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "away": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 11,
+      "date": null,
+      "time": null,
+      "home": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "away": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 11,
+      "date": null,
+      "time": null,
+      "home": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "away": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 12,
+      "date": null,
+      "time": null,
+      "home": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "away": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 12,
+      "date": null,
+      "time": null,
+      "home": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "away": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 12,
+      "date": null,
+      "time": null,
+      "home": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "away": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 13,
+      "date": null,
+      "time": null,
+      "home": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "away": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 13,
+      "date": null,
+      "time": null,
+      "home": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "away": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 13,
+      "date": null,
+      "time": null,
+      "home": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "away": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 14,
+      "date": null,
+      "time": null,
+      "home": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "away": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 14,
+      "date": null,
+      "time": null,
+      "home": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "away": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    },
+    {
+      "round": 14,
+      "date": null,
+      "time": null,
+      "home": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "away": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": null
+    }
+  ]
+}

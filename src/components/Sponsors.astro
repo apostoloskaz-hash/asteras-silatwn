@@ -1,0 +1,14 @@
+---
+// Sponsor logos. Props: list of sponsor entries and a tier filter.
+// Each logo links to the sponsor's site in a new tab with rel="sponsored noopener".
+interface Props { sponsors: { data: { name: string; logo: string; website: string; tier: string; order: number } }[]; tier?: string; }
+const { sponsors, tier } = Astro.props;
+const list = sponsors
+  .filter((s) => !tier || s.data.tier === tier)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+{list.map((s) => (
+  <a href={s.data.website} target="_blank" rel="sponsored noopener" aria-label={s.data.name}>
+    <img src={s.data.logo} alt={s.data.name} loading="lazy" />
+  </a>
+))}

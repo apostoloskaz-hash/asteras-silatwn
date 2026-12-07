@@ -1,0 +1,28 @@
+---
+// Rotating sponsor strip. Auto-plays, swipes on mobile (native scroll).
+// Only a few lines of plain JS; no library.
+interface Props { sponsors: { data: { name: string; logo: string; website: string; order: number } }[]; }
+const { sponsors } = Astro.props;
+const list = sponsors.sort((a, b) => a.data.order - b.data.order);
+---
+<div class="slider" id="sponsor-slider" aria-label="Χορηγοί">
+  {list.map((s) => (
+    <a href={s.data.website} target="_blank" rel="sponsored noopener" aria-label={s.data.name}>
+      <img src={s.data.logo} alt={s.data.name} loading="lazy" />
+    </a>
+  ))}
+</div>
+<script>
+  // Auto-advance every 4 seconds; pause when the user touches or hovers the strip.
+  const slider = document.getElementById('sponsor-slider');
+  if (slider) {
+    let paused = false;
+    slider.addEventListener('pointerdown', () => (paused = true));
+    slider.addEventListener('pointerup', () => setTimeout(() => (paused = false), 3000));
+    setInterval(() => {
+      if (paused) return;
+      const max = slider.scrollWidth - slider.clientWidth;
+      slider.scrollLeft = slider.scrollLeft >= max - 4 ? 0 : slider.scrollLeft + 172;
+    }, 4000);
+  }
+</script>

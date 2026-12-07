@@ -1,0 +1,194 @@
+{
+  "source": "ΕΠΣ Χαλκιδικής",
+  "sourceUrl": "https://www.epshalkidikis.gr/results/display_schedule.php?league_id=113",
+  "lastUpdated": "2026-12-07T21:59:18.591Z",
+  "matches": [
+    {
+      "round": 1,
+      "date": null,
+      "time": null,
+      "home": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "away": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "homeScore": 3,
+      "awayScore": 0,
+      "note": "α.α.",
+      "field": "Βραστάμων"
+    },
+    {
+      "round": 2,
+      "date": null,
+      "time": null,
+      "home": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "away": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "homeScore": 0,
+      "awayScore": 3,
+      "note": "α.α.",
+      "field": null
+    },
+    {
+      "round": 3,
+      "date": null,
+      "time": null,
+      "home": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "away": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "homeScore": 3,
+      "awayScore": 0,
+      "note": "α.α.",
+      "field": null
+    },
+    {
+      "round": 5,
+      "date": null,
+      "time": null,
+      "home": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "away": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "homeScore": 0,
+      "awayScore": 3,
+      "note": "α.α.",
+      "field": "Παλιουρίου"
+    },
+    {
+      "round": 6,
+      "date": null,
+      "time": null,
+      "home": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "away": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "homeScore": 3,
+      "awayScore": 0,
+      "note": "α.α.",
+      "field": null
+    },
+    {
+      "round": 1,
+      "date": "2026-10-18",
+      "time": "11:00",
+      "home": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "away": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "homeScore": 3,
+      "awayScore": 0,
+      "note": null,
+      "field": "Διονυσίου"
+    },
+    {
+      "round": 1,
+      "date": "2026-10-18",
+      "time": "16:00",
+      "home": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "away": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "homeScore": 0,
+      "awayScore": 0,
+      "note": null,
+      "field": "Φούρκα"
+    },
+    {
+      "round": 2,
+      "date": "2026-10-25",
+      "time": "11:00",
+      "home": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "away": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "homeScore": 3,
+      "awayScore": 0,
+      "note": "α.α.",
+      "field": "Ν. Ποτίδαιας"
+    },
+    {
+      "round": 4,
+      "date": "2026-11-08",
+      "time": "15:00",
+      "home": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "away": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "homeScore": 5,
+      "awayScore": 1,
+      "note": null,
+      "field": "Διονυσίου"
+    },
+    {
+      "round": 4,
+      "date": "2026-11-08",
+      "time": "15:00",
+      "home": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "away": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "homeScore": 2,
+      "awayScore": 3,
+      "note": null,
+      "field": "Βραστάμων"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-14",
+      "time": "15:00",
+      "home": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "away": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "homeScore": 3,
+      "awayScore": 1,
+      "note": null,
+      "field": "Νέων Σιλάτων"
+    },
+    {
+      "round": 5,
+      "date": "2026-11-14",
+      "time": "15:00",
+      "home": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "away": "ΑΕ ΠΑΛΛΗΝΗΣ",
+      "homeScore": 3,
+      "awayScore": 0,
+      "note": "α.α.",
+      "field": "Νέων Συλλάτων"
+    },
+    {
+      "round": 5,
+      "date": "2026-11-15",
+      "time": "11:00",
+      "home": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "away": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "homeScore": 0,
+      "awayScore": 2,
+      "note": null,
+      "field": "Φούρκα"
+    },
+    {
+      "round": 6,
+      "date": "2026-11-22",
+      "time": "11:00",
+      "home": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
+      "away": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "homeScore": 0,
+      "awayScore": 3,
+      "note": "α.α.",
+      "field": "Παλιουρίου"
+    },
+    {
+      "round": 6,
+      "date": "2026-11-22",
+      "time": "11:00",
+      "home": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "away": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "homeScore": 2,
+      "awayScore": 2,
+      "note": null,
+      "field": "Διονυσίου"
+    },
+    {
+      "round": 3,
+      "date": "2026-12-06",
+      "time": "11:00",
+      "home": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "away": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "homeScore": 3,
+      "awayScore": 1,
+      "note": null,
+      "field": "Ν. Ποτίδαιας"
+    },
+    {
+      "round": 3,
+      "date": "2026-12-06",
+      "time": "15:00",
+      "home": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
+      "away": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "homeScore": 0,
+      "awayScore": 3,
+      "note": null,
+      "field": "Φούρκα"
+    }
+  ]
+}

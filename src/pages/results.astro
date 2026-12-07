@@ -1,0 +1,29 @@
+---
+// Results (past matches with scores) and fixtures (upcoming) of our team this season.
+import Layout from '../layouts/Layout.astro';
+import { results, fixtures, formatGreekDate } from '../lib/data';
+import { isOurTeam } from '../lib/team';
+
+const ourResults = results.matches.filter((m) => isOurTeam(m.home) || isOurTeam(m.away));
+// Only future-dated fixtures. Past fixtures without a score (not recorded by the league) are left out.
+const today = new Date().toISOString().slice(0, 10);
+const ourFixtures = fixtures.matches.filter(
+  (m) => (isOurTeam(m.home) || isOurTeam(m.away)) && m.date !== null && m.date >= today,
+);
+---
+<Layout title="Αποτελέσματα">
+  <h1>Αποτελέσματα & πρόγραμμα</h1>
+  <section class="card">
+    <h2>Αποτελέσματα</h2>
+    {ourResults.length ? ourResults.map((m) => (
+      <p><span class="muted">{m.date}</span><br /><strong>{m.home} {m.homeScore} – {m.awayScore} {m.away}</strong></p>
+    )) : <p class="muted">Δεν υπάρχουν αποτελέσματα ακόμη.</p>}
+  </section>
+  <section class="card">
+    <h2>Επόμενοι αγώνες</h2>
+    {ourFixtures.length ? ourFixtures.map((m) => (
+      <p><span class="muted">{m.date} {m.time ?? ''} · {m.field ?? 'γήπεδο ανακοινώνεται'}</span><br /><strong>{m.home} – {m.away}</strong></p>
+    )) : <p class="muted">Δεν υπάρχει πρόγραμμα ακόμη.</p>}
+  </section>
+  <p class="muted">Πηγή: <a href="https://www.epshalkidikis.gr/" target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a> · Τελευταία ενημέρωση: {formatGreekDate(results.lastUpdated)}</p>
+</Layout>

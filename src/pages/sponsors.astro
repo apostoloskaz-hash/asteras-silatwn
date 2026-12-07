@@ -1,0 +1,19 @@
+---
+// All active sponsors grouped by tier.
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import Sponsors from '../components/Sponsors.astro';
+const sponsors = await getCollection('sponsors', (s) => s.data.active);
+const tiers = ['Μεγάλος χορηγός', 'Χορηγός'] as const;
+---
+<Layout title="Χορηγοί">
+  <h1>Οι χορηγοί μας</h1>
+  {tiers.map((t) => (
+    <section class="card">
+      <h2>{t}</h2>
+      <div class="footer-sponsors" style="justify-content:flex-start">
+        <Sponsors sponsors={sponsors} tier={t} />
+      </div>
+    </section>
+  ))}
+</Layout>

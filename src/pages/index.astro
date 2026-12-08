@@ -22,7 +22,8 @@ function athensIso(date: string | null, time: string | null): string {
 const now = new Date();
 const news = (await getCollection('news', (n) => !n.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
+  .slice(0, 3)
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime()); // show the latest three, oldest first
 const sponsors = await getCollection('sponsors', (s) => s.data.active);
 const galleryLatest = (await getCollection('gallery', (p) => p.data.active))
   .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.order - b.data.order)

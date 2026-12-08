@@ -1,9 +1,9 @@
 ---
-// News list: all published articles, newest first.
+// News list: all published articles, oldest first.
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 const news = (await getCollection('news', (n) => !n.data.draft)).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  (a, b) => a.data.date.getTime() - b.data.date.getTime(),
 );
 ---
 <Layout title="Νέα">

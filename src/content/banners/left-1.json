@@ -1,1 +1,8 @@
-
+{
+  "name": "Χορηγός αριστερά",
+  "image": "/images/banners/banner-side.svg",
+  "website": "https://example.com",
+  "position": "Αριστερά",
+  "active": true,
+  "order": 10
+}

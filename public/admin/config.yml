@@ -1,9 +1,7 @@
 # CMS configuration (Sveltia CMS, Git-based).
 # Edits made in /admin are committed to GitHub, and Cloudflare Pages rebuilds the site.
 #
-# TODO (setup step): replace OWNER/REPO with the GitHub repository, e.g. "username/asteras-silatwn".
-# TODO (setup step): login uses a Cloudflare Worker (base_url). Until it is deployed,
-# the admin login will not work. See README section "Σύνδεση admin".
+# Login: Sveltia CMS Additions (Cloudflare Worker). Members sign in with username and password.
 
 backend:
   name: github
@@ -50,6 +48,25 @@ collections:
         widget: select
         options: ['Μεγάλος χορηγός', 'Χορηγός']
       - { label: Ενεργός (εμφανίζεται στο site), name: active, widget: boolean, default: true }
+      - { label: Σειρά εμφάνισης (μικρότερο = πρώτο), name: order, widget: number, default: 100 }
+
+  # ---------- Advertising banners (side columns and center slider) ----------
+  - name: banners
+    label: Διαφημιστικά banners
+    folder: src/content/banners
+    create: true
+    slug: '{{slug}}'
+    extension: json
+    format: json
+    fields:
+      - { label: Όνομα (για εσάς), name: name, widget: string }
+      - { label: Εικόνα banner, name: image, widget: image, media_folder: public/images/banners, public_folder: /images/banners }
+      - { label: Ιστότοπος χορηγού (πλήρες link), name: website, widget: string }
+      - label: Θέση
+        name: position
+        widget: select
+        options: ['Αριστερά', 'Δεξιά', 'Κεντρικό slider']
+      - { label: Ενεργό (εμφανίζεται στο site), name: active, widget: boolean, default: true }
       - { label: Σειρά εμφάνισης (μικρότερο = πρώτο), name: order, widget: number, default: 100 }
 
   # ---------- Club info (single file) ----------

@@ -101,6 +101,17 @@ collections:
           - { label: Facebook (link σελίδας), name: facebookUrl, widget: string }
           - { label: Instagram (link προφίλ), name: instagramUrl, widget: string }
           - { label: Κείμενο για τον σύλλογο, name: aboutText, widget: text }
+      - name: board
+        label: Διοικητικό συμβούλιο
+        file: src/data/board.json
+        fields:
+          - label: Μέλη
+            name: people
+            widget: list
+            summary: "{{fields.role}} · {{fields.name}}"
+            fields:
+              - { label: Ρόλος (π.χ. Πρόεδρος, Ταμίας, Μέλος), name: role, widget: string }
+              - { label: Ονοματεπώνυμο, name: name, widget: string }
       - name: instagram
         label: Τελευταία ανάρτηση Instagram
         file: src/data/instagram-latest.json

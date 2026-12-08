@@ -130,3 +130,10 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 /* Sponsor logos in the slider: show the whole logo on a white card, not cropped */
 .banner-slider a.is-logo { background: var(--white); }
 .banner-slider a.is-logo img { object-fit: contain; padding: 18px 40px; }
+
+/* Board of the club */
+.board-group { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.board-group:last-child { border-bottom: 0; }
+.board-group h2 { font-size: .9rem; margin-bottom: 6px; }
+.board-names { list-style: none; margin: 0; padding: 0; font-family: var(--font-head); font-size: 1.05rem; }
+.board-names li { padding: 3px 0; }

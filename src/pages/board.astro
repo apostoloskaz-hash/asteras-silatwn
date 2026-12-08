@@ -1,0 +1,26 @@
+---
+// Board of the club (Διοικητικό Συμβούλιο). Edited from /admin → Διοικητικό συμβούλιο.
+import Layout from '../layouts/Layout.astro';
+import board from '../data/board.json';
+
+// Group people by role, keeping the order they were entered in.
+const groups: { role: string; names: string[] }[] = [];
+for (const p of board.people) {
+  const g = groups.find((x) => x.role === p.role);
+  if (g) g.names.push(p.name);
+  else groups.push({ role: p.role, names: [p.name] });
+}
+---
+<Layout title="Διοίκηση">
+  <h1>Διοικητικό Συμβούλιο</h1>
+  <section class="card">
+    {groups.map((g) => (
+      <div class="board-group">
+        <h2>{g.role}</h2>
+        <ul class="board-names">
+          {g.names.map((n) => <li>{n}</li>)}
+        </ul>
+      </div>
+    ))}
+  </section>
+</Layout>

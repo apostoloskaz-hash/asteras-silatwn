@@ -8,6 +8,7 @@ import club from '../data/club.json';
 import igLatestData from '../data/instagram-latest.json';
 import SponsorSlider from '../components/SponsorSlider.astro';
 import Sponsors from '../components/Sponsors.astro';
+import BannerSlider from '../components/BannerSlider.astro';
 
 
 /** Build an ISO timestamp for a local Athens date and time. Offset is +03:00 in summer, +02:00 in winter (approximate DST rule). */
@@ -23,6 +24,7 @@ const news = (await getCollection('news', (n) => !n.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 const sponsors = await getCollection('sponsors', (s) => s.data.active);
+const centerBanners = (await getCollection('banners', (b) => b.data.active && b.data.position === 'Κεντρικό slider'));
 const mainSponsors = sponsors.filter((s) => s.data.tier === 'Μεγάλος χορηγός');
 const nextMatch = fixtures.matches
   .filter((m) => m.date && isOurTeam(m.home) || m.date && isOurTeam(m.away))
@@ -42,6 +44,9 @@ const igLatest = igLatestData;
       <Sponsors sponsors={mainSponsors.slice(0, 1)} />
     </div>
   )}
+
+  <!-- Center advertising slider (banners from the CMS) -->
+  <BannerSlider banners={centerBanners} />
 
   <!-- Hero: next match with live countdown (Athens time). Team photo sits behind, faded. -->
   <section class="hero" aria-labelledby="next-match-title">

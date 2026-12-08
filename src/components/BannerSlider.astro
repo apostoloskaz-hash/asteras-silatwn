@@ -1,0 +1,35 @@
+---
+// Center advertising slider (rotating banners). Auto-plays, swipes on mobile.
+// Plain JavaScript, no library. Banners come from the CMS (Διαφημιστικά banners).
+interface Props { banners: { data: { name: string; image: string; website: string; order: number } }[]; }
+const { banners } = Astro.props;
+const list = banners.sort((a, b) => a.data.order - b.data.order);
+---
+{list.length > 0 && (
+  <section class="banner-slider-wrap" aria-label="Χορηγοί">
+    <div class="banner-slider" id="banner-slider">
+      {list.map((b) => (
+        <a href={b.data.website} target="_blank" rel="sponsored noopener" aria-label={b.data.name}>
+          <img src={b.data.image} alt={b.data.name} loading="lazy" />
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+<script>
+  // Advance every 5 seconds; pause while the user touches or hovers.
+  const slider = document.getElementById('banner-slider');
+  if (slider) {
+    let paused = false;
+    slider.addEventListener('pointerdown', () => (paused = true));
+    slider.addEventListener('pointerup', () => setTimeout(() => (paused = false), 3000));
+    slider.addEventListener('mouseenter', () => (paused = true));
+    slider.addEventListener('mouseleave', () => (paused = false));
+    setInterval(() => {
+      if (paused) return;
+      const step = slider.clientWidth;
+      const max = slider.scrollWidth - slider.clientWidth;
+      slider.scrollTo({ left: slider.scrollLeft >= max - 4 ? 0 : slider.scrollLeft + step, behavior: 'smooth' });
+    }, 5000);
+  }
+</script>

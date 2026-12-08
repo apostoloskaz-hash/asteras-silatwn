@@ -1,1 +1,8 @@
-
+{
+  "name": "Slide χορηγού 2",
+  "image": "/images/banners/banner-wide.svg",
+  "website": "https://example.com",
+  "position": "Κεντρικό slider",
+  "active": true,
+  "order": 20
+}

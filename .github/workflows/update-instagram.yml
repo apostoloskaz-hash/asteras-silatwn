@@ -1,0 +1,44 @@
+# Fetches the latest Instagram post once a day (official Instagram API) and commits it only when it changed.
+# Needs the repository secret IG_ACCESS_TOKEN (see SETUP-GUIDE-GR.md, "Instagram αυτόματα").
+name: Update Instagram post
+
+on:
+  schedule:
+    - cron: '43 5 * * *'   # every day at 05:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # If this fails (e.g. expired token), the old post stays on the site and the run shows a red error.
+      - name: Fetch latest Instagram post
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: node scripts/fetch-instagram.mjs
+
+      - name: Commit only if the post changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/instagram-latest.json public/images/instagram/latest.jpg
+          if git diff --cached --quiet; then
+            echo "No new post. Nothing to commit."
+          else
+            git commit -m "Update latest Instagram post"
+            git push
+          fi

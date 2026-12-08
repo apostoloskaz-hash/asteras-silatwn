@@ -1,16 +1,16 @@
 ---
-// Center advertising slider (rotating banners). Auto-plays, swipes on mobile.
-// Plain JavaScript, no library. Banners come from the CMS (Διαφημιστικά banners).
-interface Props { banners: { data: { name: string; image: string; website: string; order: number } }[]; }
-const { banners } = Astro.props;
-const list = banners.sort((a, b) => a.data.order - b.data.order);
+// Center slider (rotating). Shows the "Κεντρικό slider" banners from the CMS, then the major sponsors' logos.
+// Auto-plays, swipes on mobile. Plain JavaScript, no library.
+interface Item { name: string; image: string; website: string; logo?: boolean; }
+interface Props { items: Item[]; }
+const { items } = Astro.props;
 ---
-{list.length > 0 && (
+{items.length > 0 && (
   <section class="banner-slider-wrap" aria-label="Χορηγοί">
     <div class="banner-slider" id="banner-slider">
-      {list.map((b) => (
-        <a href={b.data.website} target="_blank" rel="sponsored noopener" aria-label={b.data.name}>
-          <img src={b.data.image} alt={b.data.name} loading="lazy" />
+      {items.map((b) => (
+        <a href={b.website || undefined} target="_blank" rel="sponsored noopener" aria-label={b.name} class={b.logo ? 'is-logo' : undefined}>
+          <img src={b.image} alt={b.name} loading="lazy" />
         </a>
       ))}
     </div>

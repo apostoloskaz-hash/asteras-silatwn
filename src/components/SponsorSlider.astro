@@ -1,28 +1,30 @@
 ---
-// Rotating sponsor strip. Auto-plays, swipes on mobile (native scroll).
-// Only a few lines of plain JS; no library.
+// Continuous sponsor strip: ALL active sponsors scroll in a loop (CSS animation, no JS, no library).
+// The list is written twice so the loop restarts seamlessly. Pauses on hover and touch.
 interface Props { sponsors: { data: { name: string; logo: string; website: string; order: number } }[]; }
 const { sponsors } = Astro.props;
-const list = sponsors.sort((a, b) => a.data.order - b.data.order);
+const list = [...sponsors].sort((a, b) => a.data.order - b.data.order);
+// About 2.5 seconds per sponsor, so every sponsor gets the same time on screen.
+const duration = Math.max(10, list.length * 2.5);
 ---
-<div class="slider" id="sponsor-slider" aria-label="Χορηγοί">
-  {list.map((s) => (
-    <a href={s.data.website} target="_blank" rel="sponsored noopener" aria-label={s.data.name}>
-      <img src={s.data.logo} alt={s.data.name} loading="lazy" />
-    </a>
-  ))}
-</div>
-<script>
-  // Auto-advance every 4 seconds; pause when the user touches or hovers the strip.
-  const slider = document.getElementById('sponsor-slider');
-  if (slider) {
-    let paused = false;
-    slider.addEventListener('pointerdown', () => (paused = true));
-    slider.addEventListener('pointerup', () => setTimeout(() => (paused = false), 3000));
-    setInterval(() => {
-      if (paused) return;
-      const max = slider.scrollWidth - slider.clientWidth;
-      slider.scrollLeft = slider.scrollLeft >= max - 4 ? 0 : slider.scrollLeft + 172;
-    }, 4000);
-  }
-</script>
+{list.length > 0 && (
+  <div class="marquee" aria-label="Χορηγοί" style={`--dur:${duration}s`}>
+    <div class="marquee-track">
+      {[0, 1].map((copy) => list.map((s) => (
+        <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} aria-hidden={copy === 1 ? 'true' : undefined} tabindex={copy === 1 ? -1 : undefined}>
+          <img src={s.data.logo} alt={copy === 0 ? s.data.name : ''} loading="lazy" />
+        </a>
+      )))}
+    </div>
+  </div>
+)}
+
+<style>
+  .marquee { overflow: hidden; width: 100%; padding: 6px 0 10px; }
+  .marquee-track { display: flex; gap: 12px; width: max-content; animation: marquee var(--dur) linear infinite; }
+  .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+  .marquee a { flex: 0 0 170px; background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; align-items: center; justify-content: center; height: 90px; }
+  .marquee img { max-height: 60px; max-width: 100%; object-fit: contain; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 6px)); } }
+  @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; flex-wrap: wrap; width: 100%; justify-content: center; } }
+</style>

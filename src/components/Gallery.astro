@@ -1,0 +1,15 @@
+---
+// Photo grid. Props: list of gallery entries (newest first). Photos come from the CMS (/admin → Φωτογραφίες).
+interface Props { items: { data: { image: string; caption: string; date?: Date; order: number } }[]; }
+const { items } = Astro.props;
+---
+{items.length ? (
+  <div class="gallery-grid">
+    {items.map((p) => (
+      <figure class="gallery-item">
+        <img src={p.data.image} alt={p.data.caption || 'Φωτογραφία συλλόγου'} loading="lazy" />
+        {p.data.caption && <figcaption>{p.data.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+) : <p class="muted">Οι φωτογραφίες θα εμφανιστούν σύντομα.</p>}

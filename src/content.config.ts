@@ -19,7 +19,7 @@ const sponsors = defineCollection({
   schema: z.object({
     name: z.string(),
     logo: z.string(),
-    website: z.string().url(),
+    website: z.union([z.string().url(), z.literal('')]).default(''), // empty = no link
     tier: z.enum(['Μεγάλος χορηγός', 'Χορηγός']),
     active: z.boolean().default(true),
     order: z.number().default(100),
@@ -39,4 +39,16 @@ const banners = defineCollection({
   }),
 });
 
-export const collections = { news, sponsors, banners };
+// Photo gallery: photos uploaded from /admin, shown on the home page and on /gallery.
+const gallery = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/gallery' }),
+  schema: z.object({
+    image: z.string(),
+    caption: z.string().default(''),
+    date: z.coerce.date().optional(),
+    active: z.boolean().default(true),
+    order: z.number().default(100),
+  }),
+});
+
+export const collections = { news, sponsors, banners, gallery };

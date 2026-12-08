@@ -1,0 +1,14 @@
+---
+// All active gallery photos, newest first.
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import Gallery from '../components/Gallery.astro';
+const photos = (await getCollection('gallery', (p) => p.data.active))
+  .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.order - b.data.order);
+---
+<Layout title="Φωτογραφίες">
+  <h1>Φωτογραφίες</h1>
+  <section class="card">
+    <Gallery items={photos} />
+  </section>
+</Layout>

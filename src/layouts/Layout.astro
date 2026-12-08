@@ -1,23 +1,16 @@
 ---
-// Base layout: header, footer (with main sponsor logos), SEO tags.
+// Base layout: header, footer (club info and links), SEO tags.
 // Analytics: Cloudflare Web Analytics is added by Cloudflare itself, not here.
 import '../styles/global.css';
 import club from '../data/club.json';
 import { getCollection } from 'astro:content';
-import Sponsors from '../components/Sponsors.astro';
 
 interface Props { title: string; description?: string; image?: string; }
 const { title, description = club.aboutText, image = '/images/og-default.svg' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const sponsors = (await getCollection('sponsors', (s) => s.data.active));
-const mainSponsors = sponsors.filter((s) => s.data.tier === 'Μεγάλος χορηγός');
-// Side advertising columns (left and right of the content, wide screens only).
-const banners = (await getCollection('banners', (b) => b.data.active)).sort((a, b) => a.data.order - b.data.order);
-const leftBanners = banners.filter((b) => b.data.position === 'Αριστερά');
-const rightBanners = banners.filter((b) => b.data.position === 'Δεξιά');
 const navItems = [
   ['/', 'Αρχική'], ['/news', 'Νέα'], ['/standings', 'Βαθμολογία'],
-  ['/results', 'Αποτελέσματα'], ['/sponsors', 'Χορηγοί'], ['/contact', 'Επικοινωνία'],
+  ['/results', 'Αποτελέσματα'], ['/gallery', 'Φωτογραφίες'], ['/sponsors', 'Χορηγοί'], ['/contact', 'Επικοινωνία'],
 ];
 ---
 <!doctype html>
@@ -38,7 +31,7 @@ const navItems = [
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="46" height="46" /><span class="brand-text">{club.shortName}<small>Ιδρύθηκε {club.founded}</small></span></a>
+        <a class="brand" href="/"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /><span class="brand-text">{club.shortName}<small>Ιδρύθηκε {club.founded}</small></span></a>
         <button class="menu-toggle" aria-expanded="false" aria-controls="nav" id="menu-btn">Μενού</button>
         <nav class="nav" id="nav">
           {navItems.map(([href, label]) => <a href={href}>{label}</a>)}
@@ -58,34 +51,13 @@ const navItems = [
         btn.setAttribute('aria-expanded', String(!!open));
       });
     </script>
-    <div class="page-grid">
-      <aside class="side-ads side-left" aria-label="Χορηγοί">
-        {leftBanners.map((b) => (
-          <a href={b.data.website} target="_blank" rel="sponsored noopener" aria-label={b.data.name}>
-            <img src={b.data.image} alt={b.data.name} loading="lazy" />
-          </a>
-        ))}
-      </aside>
-      <main class="wrap" style="padding-top:16px">
-        <slot />
-      </main>
-      <aside class="side-ads side-right" aria-label="Χορηγοί">
-        {rightBanners.map((b) => (
-          <a href={b.data.website} target="_blank" rel="sponsored noopener" aria-label={b.data.name}>
-            <img src={b.data.image} alt={b.data.name} loading="lazy" />
-          </a>
-        ))}
-      </aside>
-    </div>
+    <main class="wrap" style="padding-top:16px">
+      <slot />
+    </main>
     <footer class="site-footer">
       <div class="wrap">
-        {mainSponsors.length > 0 && (
-          <div class="footer-sponsors">
-            <Sponsors sponsors={mainSponsors} />
-          </div>
-        )}
         <p>
-          <img class="footer-logo" src={club.logo} alt="" width="56" height="56" />
+          <img class="footer-logo" src={club.logo} alt="" width="96" height="96" />
           {club.name} · {club.league}<br />
           {club.homeGround}<br />
           Πηγή αποτελεσμάτων: <a href={club.leagueUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a>

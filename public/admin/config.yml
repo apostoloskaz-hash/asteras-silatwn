@@ -69,6 +69,21 @@ collections:
       - { label: Ενεργό (εμφανίζεται στο site), name: active, widget: boolean, default: true }
       - { label: Σειρά εμφάνισης (μικρότερο = πρώτο), name: order, widget: number, default: 100 }
 
+  # ---------- Photo gallery (uploaded photos, shown on the home page and /gallery) ----------
+  - name: gallery
+    label: Φωτογραφίες
+    folder: src/content/gallery
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    extension: json
+    format: json
+    fields:
+      - { label: Φωτογραφία, name: image, widget: image, media_folder: public/images/gallery, public_folder: /images/gallery }
+      - { label: Λεζάντα (προαιρετικό), name: caption, widget: string, required: false }
+      - { label: Ημερομηνία, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false, required: false }
+      - { label: Ενεργή (εμφανίζεται στο site), name: active, widget: boolean, default: true }
+      - { label: Σειρά εμφάνισης (μικρότερο = πρώτο), name: order, widget: number, default: 100 }
+
   # ---------- Club info (single file) ----------
   - name: club
     label: Στοιχεία συλλόγου

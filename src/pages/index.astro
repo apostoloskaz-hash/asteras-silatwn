@@ -135,6 +135,7 @@ const igLatest = igLatestData;
     <div class="grid-2">
       {news.length ? news.map((n) => (
         <a class="card" href={`/news/${n.id}`} style="text-decoration:none;color:inherit">
+          {n.data.cover && <img class="news-thumb" src={n.data.cover} alt="" loading="lazy" />}
           <strong>{n.data.title}</strong>
           <p class="muted">{n.data.date.toLocaleDateString('el-GR')}</p>
           <p>{n.data.summary}</p>

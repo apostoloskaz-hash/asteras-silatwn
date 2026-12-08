@@ -10,6 +10,7 @@ const news = (await getCollection('news', (n) => !n.data.draft)).sort(
   <h1>Νέα</h1>
   {news.map((n) => (
     <a class="card" href={`/news/${n.id}`} style="display:block;text-decoration:none;color:inherit">
+      {n.data.cover && <img class="news-thumb" src={n.data.cover} alt="" loading="lazy" />}
       <strong>{n.data.title}</strong>
       <p class="muted">{n.data.date.toLocaleDateString('el-GR')}</p>
       <p>{n.data.summary}</p>

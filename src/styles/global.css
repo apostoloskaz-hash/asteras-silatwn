@@ -141,3 +141,6 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 
 /* Stadium photo on the contact page */
 .stadium-photo { width: 100%; max-height: 380px; object-fit: cover; border-radius: var(--radius); margin-bottom: 14px; }
+
+/* News preview image on list cards */
+.news-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }

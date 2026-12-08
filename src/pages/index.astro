@@ -9,6 +9,15 @@ import igLatestData from '../data/instagram-latest.json';
 import SponsorSlider from '../components/SponsorSlider.astro';
 import Sponsors from '../components/Sponsors.astro';
 
+
+/** Build an ISO timestamp for a local Athens date and time. Offset is +03:00 in summer, +02:00 in winter (approximate DST rule). */
+function athensIso(date: string | null, time: string | null): string {
+  if (!date) return '';
+  const month = parseInt(date.slice(5, 7), 10);
+  const offset = month >= 4 && month <= 10 ? '+03:00' : '+02:00';
+  return `${date}T${time ?? '00:00'}:00${offset}`;
+}
+
 const now = new Date();
 const news = (await getCollection('news', (n) => !n.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -34,19 +43,27 @@ const igLatest = igLatestData;
     </div>
   )}
 
-  <section class="grid-2">
-    <div class="card match-card">
-      <h2>Επόμενος αγώνας</h2>
+  <!-- Hero: next match with live countdown (Athens time). Team photo sits behind, faded. -->
+  <section class="hero" aria-labelledby="next-match-title">
+    <img class="hero-photo" src={club.teamPhoto} alt="" loading="eager" />
+    <div class="hero-body">
+      <h2 id="next-match-title">Επόμενος αγώνας</h2>
       {nextMatch ? (
         <>
           <p class="teams">{nextMatch.home} – {nextMatch.away}</p>
-          <p>{formatGreekDate(nextMatch.date + 'T' + (nextMatch.time ?? '00:00') + ':00')}</p>
-          <p class="muted">Γήπεδο: {nextMatch.field ?? 'ανακοινώνεται'}</p>
+          <p class="meta">{formatGreekDate(nextMatch.date + 'T' + (nextMatch.time ?? '00:00') + ':00')} · Γήπεδο: {nextMatch.field ?? 'ανακοινώνεται'}</p>
+          <div class="countdown" id="countdown" data-target={athensIso(nextMatch.date, nextMatch.time)} hidden>
+            <div><strong data-u="d">0</strong><span>Μέρες</span></div>
+            <div><strong data-u="h">0</strong><span>Ώρες</span></div>
+            <div><strong data-u="m">0</strong><span>Λεπτά</span></div>
+          </div>
         </>
-      ) : <p class="muted">Δεν υπάρχουν προγραμματισμένοι αγώνες ακόμη.</p>}
+      ) : <p class="meta">Δεν υπάρχουν προγραμματισμένοι αγώνες ακόμη.</p>}
     </div>
+  </section>
 
-    <div class="card match-card">
+  <section class="grid-2 section">
+    <div class="card">
       <h2>Τελευταίο αποτέλεσμα</h2>
       {lastMatch ? (
         <>
@@ -54,9 +71,36 @@ const igLatest = igLatestData;
           <p class="muted">{new Date(lastMatch.date + 'T12:00:00').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </>
       ) : <p class="muted">Δεν υπάρχει αποτέλεσμα ακόμη.</p>}
-      <p><a href="/results">Όλα τα αποτελέσματα →</a></p>
+      <p><a class="more" href="/results">Όλα τα αποτελέσματα →</a></p>
+    </div>
+    <div class="card">
+      <h2>Instagram</h2>
+      {igLatest.image && (
+        <a href={igLatest.postUrl || club.instagramUrl} target="_blank" rel="noopener">
+          <img src={igLatest.image} alt="Τελευταία ανάρτηση Instagram" loading="lazy" />
+        </a>
+      )}
+      {igLatest.caption && <p>{igLatest.caption}</p>}
+      <p><a class="more" href={club.instagramUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Instagram →</a></p>
     </div>
   </section>
+
+  <script>
+    // Countdown to the next match. Plain JavaScript, no library.
+    const box = document.getElementById('countdown');
+    if (box && box.dataset.target) {
+      const target = new Date(box.dataset.target).getTime();
+      const set = (k, v) => { const el = box.querySelector(`[data-u="${k}"]`); if (el) el.textContent = String(v); };
+      const tick = () => {
+        let diff = Math.max(0, target - Date.now());
+        const d = Math.floor(diff / 86400000); diff %= 86400000;
+        const h = Math.floor(diff / 3600000); diff %= 3600000;
+        const m = Math.floor(diff / 60000);
+        set('d', d); set('h', h); set('m', m);
+      };
+      tick(); box.hidden = false; setInterval(tick, 30000);
+    }
+  </script>
 
   <section class="card">
     <h2>Βαθμολογία</h2>
@@ -90,17 +134,6 @@ const igLatest = igLatestData;
       )) : <p class="muted">Δεν υπάρχουν νέα ακόμη.</p>}
     </div>
     <p><a href="/news">Όλα τα νέα →</a></p>
-  </section>
-
-  <section class="card">
-    <h2>Instagram</h2>
-    {igLatest.image && (
-      <a href={igLatest.postUrl || club.instagramUrl} target="_blank" rel="noopener">
-        <img src={igLatest.image} alt="Τελευταία ανάρτηση Instagram" loading="lazy" />
-      </a>
-    )}
-    {igLatest.caption && <p>{igLatest.caption}</p>}
-    <p><a href={club.instagramUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Instagram →</a></p>
   </section>
 
   <section class="card">

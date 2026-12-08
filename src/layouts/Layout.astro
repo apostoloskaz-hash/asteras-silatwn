@@ -34,7 +34,7 @@ const navItems = [
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">{club.shortName}</a>
+        <a class="brand" href="/"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="46" height="46" /><span class="brand-text">{club.shortName}<small>Ιδρύθηκε {club.founded}</small></span></a>
         <button class="menu-toggle" aria-expanded="false" aria-controls="nav" id="menu-btn">Μενού</button>
         <nav class="nav" id="nav">
           {navItems.map(([href, label]) => <a href={href}>{label}</a>)}
@@ -65,11 +65,12 @@ const navItems = [
           </div>
         )}
         <p>
+          <img class="footer-logo" src={club.logo} alt="" width="56" height="56" />
           {club.name} · {club.league}<br />
           {club.homeGround}<br />
           Πηγή αποτελεσμάτων: <a href={club.leagueUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a>
         </p>
-        <p class="social">
+        <p class="footer-links">
           <a href={club.facebookUrl} target="_blank" rel="noopener">Facebook</a> ·
           <a href={club.instagramUrl} target="_blank" rel="noopener">Instagram</a> ·
           <a href="/contact">Επικοινωνία</a>

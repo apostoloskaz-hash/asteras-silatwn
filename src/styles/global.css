@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; zoom: 0.8; font-family: var(--font-body); color: var(--ink); background: var(--bg); line-height: 1.55; }
+body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--bg); line-height: 1.55; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--green); }
 .wrap { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
@@ -144,6 +144,3 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 
 /* News preview image on list cards */
 .news-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
-
-/* The page is shown at 80% (body zoom). The viewer is fixed-size, so it is scaled back to 100%. */
-.lightbox { zoom: 1.25; }

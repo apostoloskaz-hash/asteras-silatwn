@@ -4,10 +4,9 @@ import Layout from '../layouts/Layout.astro';
 import club from '../data/club.json';
 ---
 <Layout title="Επικοινωνία">
-  <h1>Ο σύλλογος</h1>
+  <h1>Επικοινωνία</h1>
   <section class="card">
     <img class="stadium-photo" src="/images/stadium.jpg" alt="Γήπεδο Νέων Σιλάτων" loading="lazy" />
-    <p>{club.aboutText}</p>
     <p><strong>Γήπεδο:</strong> {club.homeGround}</p>
     <p><a class="btn" href={club.mapUrl} target="_blank" rel="noopener">Χάρτης γηπέδου</a></p>
     {club.phone && <p><strong>Τηλέφωνο:</strong> <a href={`tel:${club.phone}`}>{club.phone}</a></p>}

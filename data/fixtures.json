@@ -1,7 +1,7 @@
 {
   "source": "ΕΠΣ Χαλκιδικής",
   "sourceUrl": "https://www.epshalkidikis.gr/results/display_schedule.php?league_id=113",
-  "lastUpdated": "2026-12-07T21:59:18.592Z",
+  "lastUpdated": "2026-12-08T10:18:07.101Z",
   "matches": [
     {
       "round": 7,
@@ -28,17 +28,6 @@
     {
       "round": 8,
       "date": "2026-12-13",
-      "time": "11:00",
-      "home": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
-      "away": "ΔΙΟΝΥΣΙΟΥ 2023",
-      "homeScore": null,
-      "awayScore": null,
-      "note": null,
-      "field": "Ν. Ποτίδαιας"
-    },
-    {
-      "round": 8,
-      "date": "2026-12-13",
       "time": "15:00",
       "home": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
       "away": "ΑΕΤΟΣ ΦΟΥΡΚΑΣ",
@@ -46,6 +35,17 @@
       "awayScore": null,
       "note": null,
       "field": "Νέων Συλλάτων"
+    },
+    {
+      "round": 8,
+      "date": "2026-12-13",
+      "time": "15:00",
+      "home": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
+      "away": "ΔΙΟΝΥΣΙΟΥ 2023",
+      "homeScore": null,
+      "awayScore": null,
+      "note": null,
+      "field": "Ν. Ποτίδαιας"
     },
     {
       "round": 9,

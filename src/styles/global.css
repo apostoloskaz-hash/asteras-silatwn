@@ -111,3 +111,18 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; }
 .hero-body { position: relative; }
 .footer-links { text-align: center; margin: 0; }
+
+/* Advertising: side columns (wide screens) and center banner slider */
+.page-grid { display: block; }
+.side-ads { display: none; }
+@media (min-width: 1320px) {
+  .page-grid { display: grid; grid-template-columns: 160px minmax(0, 1140px) 160px; justify-content: center; gap: 20px; align-items: start; }
+  .side-ads { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 96px; padding-top: 16px; }
+  .side-ads a { display: block; background: var(--white); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+  .side-ads img { width: 100%; height: auto; }
+}
+.banner-slider-wrap { margin: 18px 0 0; }
+.banner-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; gap: 12px; border-radius: var(--radius); }
+.banner-slider::-webkit-scrollbar { display: none; }
+.banner-slider a { flex: 0 0 100%; scroll-snap-align: start; display: block; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--white); }
+.banner-slider img { width: 100%; height: auto; aspect-ratio: 4 / 1; object-fit: cover; }

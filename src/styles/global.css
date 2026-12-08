@@ -54,8 +54,8 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .site-header { background: var(--green-dark); color: var(--white); position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 12px rgba(0,0,0,.25); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--white); text-decoration: none; }
-.brand-text { font-family: var(--font-head); font-size: 1.02rem; line-height: 1.05; text-transform: uppercase; }
-.brand-text small { display: block; font-family: var(--font-body); font-weight: 500; font-size: .72rem; opacity: .8; letter-spacing: .05em; }
+.brand-text { font-family: var(--font-head); font-size: .98rem; line-height: 1.1; text-transform: uppercase; max-width: 180px; white-space: normal; }
+.brand-text small { display: block; font-family: var(--font-body); font-weight: 400; font-size: .72rem; opacity: .45; letter-spacing: .05em; margin-top: 2px; }
 .nav { display: flex; gap: 4px; }
 .nav a { color: var(--white); text-decoration: none; font-weight: 700; font-size: .88rem; text-transform: uppercase; letter-spacing: .03em; padding: 8px 10px; border-radius: 6px; }
 .nav a:hover, .nav a[aria-current="page"] { background: var(--green); }

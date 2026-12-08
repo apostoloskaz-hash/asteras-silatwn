@@ -31,7 +31,7 @@ const navItems = [
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /><span class="brand-text">{club.shortName}<small>Ιδρύθηκε {club.founded}</small></span></a>
+        <a class="brand" href="/"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /><span class="brand-text">{club.name}<small>{club.founded}</small></span></a>
         <button class="menu-toggle" aria-expanded="false" aria-controls="nav" id="menu-btn">Μενού</button>
         <nav class="nav" id="nav">
           {navItems.map(([href, label]) => <a href={href}>{label}</a>)}

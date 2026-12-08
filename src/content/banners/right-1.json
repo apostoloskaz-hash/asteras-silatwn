@@ -3,6 +3,6 @@
   "image": "/images/banners/banner-side.svg",
   "website": "https://example.com",
   "position": "Δεξιά",
-  "active": true,
+  "active": false,
   "order": 10
 }

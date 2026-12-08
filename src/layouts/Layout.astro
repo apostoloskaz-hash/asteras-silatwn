@@ -11,6 +11,10 @@ const { title, description = club.aboutText, image = '/images/og-default.svg' } 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const sponsors = (await getCollection('sponsors', (s) => s.data.active));
 const mainSponsors = sponsors.filter((s) => s.data.tier === 'Μεγάλος χορηγός');
+// Side advertising columns (left and right of the content, wide screens only).
+const banners = (await getCollection('banners', (b) => b.data.active)).sort((a, b) => a.data.order - b.data.order);
+const leftBanners = banners.filter((b) => b.data.position === 'Αριστερά');
+const rightBanners = banners.filter((b) => b.data.position === 'Δεξιά');
 const navItems = [
   ['/', 'Αρχική'], ['/news', 'Νέα'], ['/standings', 'Βαθμολογία'],
   ['/results', 'Αποτελέσματα'], ['/sponsors', 'Χορηγοί'], ['/contact', 'Επικοινωνία'],
@@ -54,9 +58,25 @@ const navItems = [
         btn.setAttribute('aria-expanded', String(!!open));
       });
     </script>
-    <main class="wrap" style="padding-top:16px">
-      <slot />
-    </main>
+    <div class="page-grid">
+      <aside class="side-ads side-left" aria-label="Χορηγοί">
+        {leftBanners.map((b) => (
+          <a href={b.data.website} target="_blank" rel="sponsored noopener" aria-label={b.data.name}>
+            <img src={b.data.image} alt={b.data.name} loading="lazy" />
+          </a>
+        ))}
+      </aside>
+      <main class="wrap" style="padding-top:16px">
+        <slot />
+      </main>
+      <aside class="side-ads side-right" aria-label="Χορηγοί">
+        {rightBanners.map((b) => (
+          <a href={b.data.website} target="_blank" rel="sponsored noopener" aria-label={b.data.name}>
+            <img src={b.data.image} alt={b.data.name} loading="lazy" />
+          </a>
+        ))}
+      </aside>
+    </div>
     <footer class="site-footer">
       <div class="wrap">
         {mainSponsors.length > 0 && (

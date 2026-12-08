@@ -3,12 +3,12 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { standings, results, fixtures, formatGreekDate } from '../lib/data';
-import { isOurTeam } from '../lib/team';
+import { isOurTeam, teamClass } from '../lib/team';
 import club from '../data/club.json';
 import igLatestData from '../data/instagram-latest.json';
 import SponsorSlider from '../components/SponsorSlider.astro';
-import Sponsors from '../components/Sponsors.astro';
 import BannerSlider from '../components/BannerSlider.astro';
+import Gallery from '../components/Gallery.astro';
 
 
 /** Build an ISO timestamp for a local Athens date and time. Offset is +03:00 in summer, +02:00 in winter (approximate DST rule). */
@@ -24,8 +24,19 @@ const news = (await getCollection('news', (n) => !n.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 const sponsors = await getCollection('sponsors', (s) => s.data.active);
-const centerBanners = (await getCollection('banners', (b) => b.data.active && b.data.position === 'Κεντρικό slider'));
-const mainSponsors = sponsors.filter((s) => s.data.tier === 'Μεγάλος χορηγός');
+const galleryLatest = (await getCollection('gallery', (p) => p.data.active))
+  .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.order - b.data.order)
+  .slice(0, 6);
+const centerBanners = (await getCollection('banners', (b) => b.data.active && b.data.position === 'Κεντρικό slider'))
+  .sort((a, b) => a.data.order - b.data.order);
+// Central slider = CMS banners first, then the major sponsors' logos (they rotate here too).
+const majorSponsors = sponsors
+  .filter((s) => s.data.tier === 'Μεγάλος χορηγός')
+  .sort((a, b) => a.data.order - b.data.order);
+const centerItems = [
+  ...centerBanners.map((b) => ({ name: b.data.name, image: b.data.image, website: b.data.website })),
+  ...majorSponsors.map((s) => ({ name: s.data.name, image: s.data.logo, website: s.data.website, logo: true })),
+];
 const nextMatch = fixtures.matches
   .filter((m) => m.date && isOurTeam(m.home) || m.date && isOurTeam(m.away))
   .filter((m) => m.date && new Date(m.date) >= new Date(now.toISOString().slice(0, 10)))[0];
@@ -38,19 +49,11 @@ const ours = standings.rows.find((r) => isOurTeam(r.team));
 const igLatest = igLatestData;
 ---
 <Layout title="Αρχική">
-  <!-- Main sponsor banner under the header -->
-  {mainSponsors.length > 0 && (
-    <div class="card main-banner">
-      <Sponsors sponsors={mainSponsors.slice(0, 1)} />
-    </div>
-  )}
-
   <!-- Center advertising slider (banners from the CMS) -->
-  <BannerSlider banners={centerBanners} />
+  <BannerSlider items={centerItems} />
 
-  <!-- Hero: next match with live countdown (Athens time). Team photo sits behind, faded. -->
+  <!-- Hero: next match with live countdown (Athens time). -->
   <section class="hero" aria-labelledby="next-match-title">
-    <img class="hero-photo" src={club.teamPhoto} alt="" loading="eager" />
     <div class="hero-body">
       <h2 id="next-match-title">Επόμενος αγώνας</h2>
       {nextMatch ? (
@@ -72,7 +75,7 @@ const igLatest = igLatestData;
       <h2>Τελευταίο αποτέλεσμα</h2>
       {lastMatch ? (
         <>
-          <p class="teams">{lastMatch.home} {lastMatch.homeScore} – {lastMatch.awayScore} {lastMatch.away}</p>
+          <p class="teams"><span class={teamClass(lastMatch.home, lastMatch.homeScore! > lastMatch.awayScore!)}>{lastMatch.home}</span> <span class="score">{lastMatch.homeScore} – {lastMatch.awayScore}</span> <span class={teamClass(lastMatch.away, lastMatch.awayScore! > lastMatch.homeScore!)}>{lastMatch.away}</span></p>
           <p class="muted">{new Date(lastMatch.date + 'T12:00:00').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </>
       ) : <p class="muted">Δεν υπάρχει αποτέλεσμα ακόμη.</p>}
@@ -116,7 +119,7 @@ const igLatest = igLatestData;
           <tbody>
             {miniTable.map((r) => (
               <tr class={isOurTeam(r.team) ? 'ours' : ''}>
-                <td>{r.pos}</td><td>{r.team}</td><td>{r.played}</td><td>{r.points}</td>
+                <td>{r.pos}</td><td class="team-cell">{r.team}</td><td>{r.played}</td><td><strong>{r.points}</strong></td>
               </tr>
             ))}
           </tbody>
@@ -139,6 +142,12 @@ const igLatest = igLatestData;
       )) : <p class="muted">Δεν υπάρχουν νέα ακόμη.</p>}
     </div>
     <p><a href="/news">Όλα τα νέα →</a></p>
+  </section>
+
+  <section class="card">
+    <h2>Φωτογραφίες</h2>
+    <Gallery items={galleryLatest} />
+    <p><a class="more" href="/gallery">Όλες οι φωτογραφίες →</a></p>
   </section>
 
   <section class="card">

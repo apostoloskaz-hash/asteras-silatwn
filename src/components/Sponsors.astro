@@ -8,7 +8,7 @@ const list = sponsors
   .sort((a, b) => a.data.order - b.data.order);
 ---
 {list.map((s) => (
-  <a href={s.data.website} target="_blank" rel="sponsored noopener" aria-label={s.data.name}>
+  <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name}>
     <img src={s.data.logo} alt={s.data.name} loading="lazy" />
   </a>
 ))}

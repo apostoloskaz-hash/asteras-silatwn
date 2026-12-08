@@ -32,12 +32,21 @@ h2::before { content: ""; width: 6px; height: 1.1em; background: var(--green); t
 .btn-ghost { display: inline-block; border: 2px solid var(--green); color: var(--green); padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; }
 .more { font-weight: 700; text-decoration: none; }
 
-/* Tables */
-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-th, td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); }
-th { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
-th:nth-child(2), td:nth-child(2) { text-align: left; }
-tr.ours td { background: var(--green-soft); font-weight: 700; }
+/* Tables: bold, readable type */
+table { width: 100%; border-collapse: collapse; font-size: .98rem; }
+th, td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); font-weight: 700; }
+th { color: var(--ink); font-family: var(--font-head); font-size: .75rem; font-weight: 400; text-transform: uppercase; letter-spacing: .03em; }
+th:nth-child(2), td:nth-child(2), .team-cell { text-align: left; }
+td.team-cell { font-weight: 800; }
+tr.ours td { background: var(--green-soft); font-weight: 900; color: var(--green-dark); }
+
+/* Results: winner in bold, our club in green */
+.result-line { font-weight: 600; font-size: 1.02rem; }
+.result-line .score { font-family: var(--font-head); font-weight: 400; padding: 0 4px; }
+.win { font-weight: 900; color: var(--ink); }
+.ours-name { color: var(--green); font-weight: 900; }
+.teams .ours-name, .teams .win { font-weight: 900; }
+.teams .score { font-family: var(--font-head); font-weight: 400; margin: 0 4px; }
 tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .table-scroll { overflow-x: auto; }
 
@@ -102,23 +111,33 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .share a { margin-right: 10px; }
 
 /* Club logo images */
-.brand .logo { width: 46px; height: 46px; object-fit: contain; background: var(--white); border-radius: 50%; padding: 3px; }
-.footer-logo { width: 56px; height: 56px; object-fit: contain; background: var(--white); border-radius: 50%; padding: 4px; margin: 0 auto 10px; display: block; }
-.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; opacity: .32; }
+.brand .logo { width: 84px; height: 84px; object-fit: contain; padding: 0; }
+.footer-logo { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 10px; display: block; }
+/* Photo gallery grid */
+.gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 800px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+.gallery-item { margin: 0; }
+.gallery-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--green-soft); }
+.gallery-item figcaption { font-size: .85rem; color: var(--muted); margin-top: 4px; }
 .hero-body { position: relative; }
 .footer-links { text-align: center; margin: 0; }
 
-/* Advertising: side columns (wide screens) and center banner slider */
-.page-grid { display: block; }
-.side-ads { display: none; }
-@media (min-width: 1320px) {
-  .page-grid { display: grid; grid-template-columns: 160px minmax(0, 1140px) 160px; justify-content: center; gap: 20px; align-items: start; }
-  .side-ads { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 96px; padding-top: 16px; }
-  .side-ads a { display: block; background: var(--white); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
-  .side-ads img { width: 100%; height: auto; }
-}
 .banner-slider-wrap { margin: 18px 0 0; }
 .banner-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; gap: 12px; border-radius: var(--radius); }
 .banner-slider::-webkit-scrollbar { display: none; }
 .banner-slider a { flex: 0 0 100%; scroll-snap-align: start; display: block; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--white); }
 .banner-slider img { width: 100%; height: auto; aspect-ratio: 4 / 1; object-fit: cover; }
+.banner-slider a { min-height: 0; }
+/* Sponsor logos in the slider: show the whole logo on a white card, not cropped */
+.banner-slider a.is-logo { background: var(--white); }
+.banner-slider a.is-logo img { object-fit: contain; padding: 10px 28px; height: 100%; }
+
+/* Board of the club */
+.board-group { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.board-group:last-child { border-bottom: 0; }
+.board-group h2 { font-size: .9rem; margin-bottom: 6px; }
+.board-names { list-style: none; margin: 0; padding: 0; font-family: var(--font-head); font-size: 1.05rem; }
+.board-names li { padding: 3px 0; }
+
+/* Stadium photo on the contact page */
+.stadium-photo { width: 100%; max-height: 380px; object-fit: cover; border-radius: var(--radius); margin-bottom: 14px; }

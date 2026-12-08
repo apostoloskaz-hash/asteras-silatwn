@@ -1,0 +1,118 @@
+---
+// Photo grid with a full-size viewer. Click a photo to open it; click it again to zoom in or out.
+// Arrow keys or the buttons move between photos, Esc closes. Photos come from the CMS (/admin → Φωτογραφίες).
+interface Props { items: { data: { image: string; caption: string; date?: Date; order: number } }[]; }
+const { items } = Astro.props;
+const photos = items.map((p) => ({ src: p.data.image, caption: p.data.caption }));
+---
+{items.length ? (
+  <>
+    <div class="gallery-grid">
+      {photos.map((p, i) => (
+        <figure class="gallery-item">
+          <button type="button" class="gallery-open" data-index={i} aria-label={p.caption ? `Άνοιγμα: ${p.caption}` : `Άνοιγμα φωτογραφίας ${i + 1}`}>
+            <img src={p.src} alt={p.caption || 'Φωτογραφία συλλόγου'} loading="lazy" />
+          </button>
+          {p.caption && <figcaption>{p.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Προβολή φωτογραφίας">
+      <div class="lb-top">
+        <span class="lb-count" id="lb-count"></span>
+        <button type="button" class="lb-close" aria-label="Κλείσιμο">✕</button>
+      </div>
+      <button type="button" class="lb-prev" aria-label="Προηγούμενη">‹</button>
+      <div class="lb-stage" id="lb-stage">
+        <img id="lb-img" src="" alt="" />
+      </div>
+      <button type="button" class="lb-next" aria-label="Επόμενη">›</button>
+      <div class="lb-bottom">
+        <p id="lb-caption"></p>
+        <p class="lb-hint">Πάτα τη φωτογραφία για ζουμ · βελάκια για αλλαγή · Esc για κλείσιμο</p>
+      </div>
+    </dialog>
+
+    <script define:vars={{ photos }}>
+      const dialog = document.getElementById('lightbox');
+      const stage = document.getElementById('lb-stage');
+      const img = document.getElementById('lb-img');
+      const cap = document.getElementById('lb-caption');
+      const count = document.getElementById('lb-count');
+      let current = 0;
+
+      const show = (i) => {
+        current = (i + photos.length) % photos.length;
+        img.src = photos[current].src;
+        img.alt = photos[current].caption || 'Φωτογραφία συλλόγου';
+        cap.textContent = photos[current].caption || '';
+        count.textContent = `${current + 1} / ${photos.length}`;
+        setZoom(false);
+      };
+
+      const setZoom = (on) => {
+        img.classList.toggle('zoomed', on);
+        stage.scrollTo(0, 0);
+      };
+
+      document.querySelectorAll('.gallery-open').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          show(Number(btn.dataset.index));
+          dialog.showModal();
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      dialog.addEventListener('close', () => { document.body.style.overflow = ''; });
+      img.addEventListener('click', () => setZoom(!img.classList.contains('zoomed')));
+      dialog.querySelector('.lb-close').addEventListener('click', () => dialog.close());
+      dialog.querySelector('.lb-prev').addEventListener('click', () => show(current - 1));
+      dialog.querySelector('.lb-next').addEventListener('click', () => show(current + 1));
+      // Close when clicking the dark backdrop outside the photo.
+      stage.addEventListener('click', (e) => { if (e.target === stage) dialog.close(); });
+      dialog.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+      });
+    </script>
+
+    <style>
+      .gallery-open { all: unset; display: block; cursor: zoom-in; width: 100%; }
+      .gallery-open:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+
+      /* Viewer: fixed over the whole screen, so the page underneath stays where it is */
+      .lightbox { position: fixed; inset: 0; margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; background: rgba(0, 0, 0, .94); color: var(--white); }
+      .lightbox::backdrop { background: rgba(0, 0, 0, .94); }
+      .lightbox:not([open]) { display: none; }
+      .lightbox[open] { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: 56px 1fr 56px; }
+
+      .lb-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; }
+      .lb-count { font-size: .9rem; opacity: .85; }
+      .lb-bottom { grid-column: 1 / -1; text-align: center; padding: 8px 14px 14px; }
+      .lb-bottom p { margin: 0; }
+      #lb-caption { font-size: .95rem; }
+      .lb-hint { font-size: .8rem; opacity: .7; margin-top: 4px !important; }
+
+      .lb-stage { grid-column: 2; grid-row: 2; overflow: auto; display: flex; align-items: center; justify-content: center; min-height: 0; }
+      #lb-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; cursor: zoom-in; border-radius: 6px; }
+      #lb-img.zoomed { max-width: none; max-height: none; width: 220%; cursor: zoom-out; }
+
+      .lb-close, .lb-prev, .lb-next { background: rgba(255, 255, 255, .16); color: var(--white); border: 0; cursor: pointer; font-size: 1.8rem; line-height: 1; }
+      .lb-close { border-radius: 50%; width: 44px; height: 44px; font-size: 1.1rem; }
+      .lb-prev, .lb-next { grid-row: 2; width: 48px; height: 48px; border-radius: 50%; align-self: center; justify-self: center; }
+      .lb-prev { grid-column: 1; }
+      .lb-next { grid-column: 3; }
+      .lb-close:hover, .lb-prev:hover, .lb-next:hover { background: rgba(255, 255, 255, .32); }
+
+      @media (max-width: 600px) {
+        .lightbox[open] { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; }
+        .lb-stage { grid-column: 1; }
+        .lb-prev, .lb-next { grid-row: 3; width: 56px; }
+        .lb-prev { grid-column: 1; justify-self: start; margin-left: 12px; }
+        .lb-next { grid-column: 1; justify-self: end; margin-right: 12px; }
+        .lb-bottom { grid-row: 4; }
+      }
+    </style>
+  </>
+) : <p class="muted">Οι φωτογραφίες θα εμφανιστούν σύντομα.</p>}

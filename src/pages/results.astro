@@ -2,7 +2,13 @@
 // Results (past matches with scores) and fixtures (upcoming) of our team this season.
 import Layout from '../layouts/Layout.astro';
 import { results, fixtures, formatGreekDate } from '../lib/data';
-import { isOurTeam } from '../lib/team';
+import { isOurTeam, teamClass } from '../lib/team';
+
+// Winner check for a finished match (null scores = not played or not recorded).
+const homeWon = (m: { homeScore: number | null; awayScore: number | null }) =>
+  m.homeScore !== null && m.awayScore !== null && m.homeScore > m.awayScore;
+const awayWon = (m: { homeScore: number | null; awayScore: number | null }) =>
+  m.homeScore !== null && m.awayScore !== null && m.awayScore > m.homeScore;
 
 const ourResults = results.matches.filter((m) => isOurTeam(m.home) || isOurTeam(m.away));
 // Only future-dated fixtures. Past fixtures without a score (not recorded by the league) are left out.
@@ -16,7 +22,7 @@ const ourFixtures = fixtures.matches.filter(
   <section class="card">
     <h2>Αποτελέσματα</h2>
     {ourResults.length ? ourResults.map((m) => (
-      <p><span class="muted">{m.date}</span><br /><strong>{m.home} {m.homeScore} – {m.awayScore} {m.away}</strong></p>
+      <p><span class="muted">{m.date}</span><br /><span class="result-line"><span class={teamClass(m.home, homeWon(m))}>{m.home}</span> <span class="score">{m.homeScore} – {m.awayScore}</span> <span class={teamClass(m.away, awayWon(m))}>{m.away}</span></span></p>
     )) : <p class="muted">Δεν υπάρχουν αποτελέσματα ακόμη.</p>}
   </section>
   <section class="card">

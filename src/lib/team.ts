@@ -17,3 +17,8 @@ const OUR_TEAM = normalizeName('ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ');
 export function isOurTeam(name: string): boolean {
   return normalizeName(name).startsWith(OUR_TEAM);
 }
+
+/** CSS classes for a team name in a result line: "win" for the winner, "ours-name" for our club. */
+export function teamClass(name: string, won: boolean): string {
+  return [won ? 'win' : '', isOurTeam(name) ? 'ours-name' : ''].filter(Boolean).join(' ');
+}

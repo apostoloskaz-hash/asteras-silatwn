@@ -127,9 +127,10 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .banner-slider::-webkit-scrollbar { display: none; }
 .banner-slider a { flex: 0 0 100%; scroll-snap-align: start; display: block; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--white); }
 .banner-slider img { width: 100%; height: auto; aspect-ratio: 4 / 1; object-fit: cover; }
+.banner-slider a { min-height: 0; }
 /* Sponsor logos in the slider: show the whole logo on a white card, not cropped */
 .banner-slider a.is-logo { background: var(--white); }
-.banner-slider a.is-logo img { object-fit: contain; padding: 18px 40px; }
+.banner-slider a.is-logo img { object-fit: contain; padding: 10px 28px; height: 100%; }
 
 /* Board of the club */
 .board-group { padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -137,3 +138,6 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .board-group h2 { font-size: .9rem; margin-bottom: 6px; }
 .board-names { list-style: none; margin: 0; padding: 0; font-family: var(--font-head); font-size: 1.05rem; }
 .board-names li { padding: 3px 0; }
+
+/* Stadium photo on the contact page */
+.stadium-photo { width: 100%; max-height: 380px; object-fit: cover; border-radius: var(--radius); margin-bottom: 14px; }

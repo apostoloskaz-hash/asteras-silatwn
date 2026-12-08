@@ -26,4 +26,17 @@ const sponsors = defineCollection({
   }),
 });
 
-export const collections = { news, sponsors };
+// Advertising banners: side columns (left/right) and the center slider.
+const banners = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/banners' }),
+  schema: z.object({
+    name: z.string(),
+    image: z.string(),
+    website: z.string().url(),
+    position: z.enum(['Αριστερά', 'Δεξιά', 'Κεντρικό slider']),
+    active: z.boolean().default(true),
+    order: z.number().default(100),
+  }),
+});
+
+export const collections = { news, sponsors, banners };

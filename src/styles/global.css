@@ -167,3 +167,7 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 
 /* News preview image on list cards */
 .news-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+
+/* Facebook video (reels are vertical) inside an article */
+.fb-video { max-width: 360px; margin: 16px auto; text-align: center; }
+.fb-video iframe { width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: var(--radius); background: #000; }

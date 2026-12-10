@@ -10,6 +10,7 @@ const news = defineCollection({
     cover: z.string().optional(),
     summary: z.string().default(''),
     youtube: z.string().optional(), // YouTube video ID only, e.g. dQw4w9WgXcQ
+    facebookVideo: z.string().url().optional(), // full link of a public Facebook video or reel
     draft: z.boolean().default(false),
   }),
 });

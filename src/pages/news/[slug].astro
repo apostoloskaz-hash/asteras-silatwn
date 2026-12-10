@@ -27,6 +27,15 @@ const cover = entry.data.cover ?? '/images/og-default.svg';
           title="Βίντεο" loading="lazy" allowfullscreen style="border:0"></iframe>
       </p>
     )}
+    {entry.data.facebookVideo && (
+      <div class="fb-video">
+        <!-- Facebook video or reel: Facebook's own player; the link below works even if the player is blocked -->
+        <iframe src={`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(entry.data.facebookVideo.split('?')[0])}&show_text=false`}
+          title="Βίντεο από το Facebook" loading="lazy" allowfullscreen
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+        <p><a href={entry.data.facebookVideo.split('?')[0]} target="_blank" rel="noopener">▶ Δείτε το βίντεο στο Facebook</a></p>
+      </div>
+    )}
     <div class="share">
       <strong>Μοιράσου το:</strong>
       <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener">Facebook</a>

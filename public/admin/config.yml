@@ -28,6 +28,7 @@ collections:
       - { label: Σύνοψη (1-2 προτάσεις), name: summary, widget: text, required: false }
       - { label: Εικόνα εξωφύλλου, name: cover, widget: image, required: false, media_folder: public/images/news, public_folder: /images/news }
       - { label: Κωδικός YouTube (μόνο το ID, π.χ. dQw4w9WgXcQ), name: youtube, widget: string, required: false }
+      - { label: Βίντεο Facebook (όλος ο σύνδεσμος του reel ή του βίντεο), name: facebookVideo, widget: string, required: false }
       - { label: Πρόχειρο (δεν δημοσιεύεται), name: draft, widget: boolean, default: false }
       - { label: Κείμενο, name: body, widget: markdown }
 

@@ -2,7 +2,7 @@
 // Full league standings for our group (Β΄ κατηγορία, Νότιος όμιλος).
 import Layout from '../layouts/Layout.astro';
 import { standings, formatGreekDate } from '../lib/data';
-import { isOurTeam } from '../lib/team';
+import { isOurTeam, displayTeam } from '../lib/team';
 ---
 <Layout title="Βαθμολογία">
   <h1>Βαθμολογία</h1>
@@ -15,7 +15,7 @@ import { isOurTeam } from '../lib/team';
           <tbody>
             {standings.rows.map((r) => (
               <tr class={isOurTeam(r.team) ? 'ours' : ''}>
-                <td>{r.pos}</td><td class="team-cell">{r.team}</td><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
+                <td>{r.pos}</td><td class="team-cell">{displayTeam(r.team)}</td><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
                 <td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td><td><strong>{r.points}</strong></td>
               </tr>
             ))}

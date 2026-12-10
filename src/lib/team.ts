@@ -22,3 +22,8 @@ export function isOurTeam(name: string): boolean {
 export function teamClass(name: string, won: boolean): string {
   return [won ? 'win' : '', isOurTeam(name) ? 'ours-name' : ''].filter(Boolean).join(' ');
 }
+
+/** Team name for display, without the league's trailing year (e.g. "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026"). */
+export function displayTeam(name: string): string {
+  return name.replace(/\s+(19|20)\d{2}$/, '').trim();
+}

@@ -3,7 +3,7 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { standings, results, fixtures, formatGreekDate } from '../lib/data';
-import { isOurTeam, teamClass } from '../lib/team';
+import { isOurTeam, teamClass, displayTeam } from '../lib/team';
 import club from '../data/club.json';
 import igLatestData from '../data/instagram-latest.json';
 import SponsorSlider from '../components/SponsorSlider.astro';
@@ -17,11 +17,6 @@ function athensIso(date: string | null, time: string | null): string {
   const month = parseInt(date.slice(5, 7), 10);
   const offset = month >= 4 && month <= 10 ? '+03:00' : '+02:00';
   return `${date}T${time ?? '00:00'}:00${offset}`;
-}
-
-/** Team name for the hero: without the league's trailing year (e.g. "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026"). */
-function displayTeam(name: string): string {
-  return name.replace(/\s+(19|20)\d{2}$/, '').trim();
 }
 
 /** Match day in Greek with the weekday, e.g. "Κυριακή 13 Δεκεμβρίου". */
@@ -95,7 +90,7 @@ const igLatest = igLatestData;
       <h2>Τελευταίο αποτέλεσμα</h2>
       {lastMatch ? (
         <>
-          <p class="teams"><span class={teamClass(lastMatch.home, lastMatch.homeScore! > lastMatch.awayScore!)}>{lastMatch.home}</span> <span class="score">{lastMatch.homeScore} – {lastMatch.awayScore}</span> <span class={teamClass(lastMatch.away, lastMatch.awayScore! > lastMatch.homeScore!)}>{lastMatch.away}</span></p>
+          <p class="teams"><span class={teamClass(lastMatch.home, lastMatch.homeScore! > lastMatch.awayScore!)}>{displayTeam(lastMatch.home)}</span> <span class="score">{lastMatch.homeScore} – {lastMatch.awayScore}</span> <span class={teamClass(lastMatch.away, lastMatch.awayScore! > lastMatch.homeScore!)}>{displayTeam(lastMatch.away)}</span></p>
           <p class="muted">{new Date(lastMatch.date + 'T12:00:00').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </>
       ) : <p class="muted">Δεν υπάρχει αποτέλεσμα ακόμη.</p>}
@@ -141,7 +136,7 @@ const igLatest = igLatestData;
           <tbody>
             {miniTable.map((r) => (
               <tr class={isOurTeam(r.team) ? 'ours' : ''}>
-                <td>{r.pos}</td><td class="team-cell">{r.team}</td><td>{r.played}</td><td><strong>{r.points}</strong></td>
+                <td>{r.pos}</td><td class="team-cell">{displayTeam(r.team)}</td><td>{r.played}</td><td><strong>{r.points}</strong></td>
               </tr>
             ))}
           </tbody>

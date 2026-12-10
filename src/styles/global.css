@@ -142,7 +142,17 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
   .banner-slider-wrap { max-width: 720px; margin-left: auto; margin-right: auto; }
   .banner-slider a.is-logo img { aspect-ratio: 5 / 1; }
   /* Next match: same width as the slider above, so it looks like the phone version */
-  .hero { max-width: 720px; margin-left: auto; margin-right: auto; padding: 22px 28px; }
+  /* Next match on computers: full page width, still compact in height, with larger text */
+  .hero { padding: 24px 32px; }
+  .hero h2 { font-size: .95rem; }
+  .fixture { max-width: 900px; gap: 20px; }
+  .fixture .side { font-size: 1.7rem; }
+  .fixture .vs { font-size: .95rem; padding: 7px 12px; }
+  .match-info { font-size: 1.05rem; margin-top: 14px; gap: 4px 24px; }
+  .countdown { gap: 12px; margin-top: 18px; }
+  .countdown div { width: 84px; padding: 10px 4px 8px; }
+  .countdown strong { font-size: 2rem; }
+  .countdown span { font-size: .7rem; }
 }
 
 /* Board of the club */

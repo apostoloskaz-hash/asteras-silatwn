@@ -19,6 +19,16 @@ function athensIso(date: string | null, time: string | null): string {
   return `${date}T${time ?? '00:00'}:00${offset}`;
 }
 
+/** Team name for the hero: without the league's trailing year (e.g. "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026"). */
+function displayTeam(name: string): string {
+  return name.replace(/\s+(19|20)\d{2}$/, '').trim();
+}
+
+/** Match day in Greek with the weekday, e.g. "Κυριακή 13 Δεκεμβρίου". */
+function matchDay(date: string): string {
+  return new Date(date + 'T12:00:00Z').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', weekday: 'long', day: 'numeric', month: 'long' });
+}
+
 const now = new Date();
 const news = (await getCollection('news', (n) => !n.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -59,12 +69,21 @@ const igLatest = igLatestData;
       <h2 id="next-match-title">Επόμενος αγώνας</h2>
       {nextMatch ? (
         <>
-          <p class="teams">{nextMatch.home} – {nextMatch.away}</p>
-          <p class="meta">{formatGreekDate(nextMatch.date + 'T' + (nextMatch.time ?? '00:00') + ':00')} · Γήπεδο: {nextMatch.field ?? 'ανακοινώνεται'}</p>
+          <div class="fixture">
+            <span class={isOurTeam(nextMatch.home) ? 'side ours-side' : 'side'}>{displayTeam(nextMatch.home)}</span>
+            <span class="vs">VS</span>
+            <span class={isOurTeam(nextMatch.away) ? 'side ours-side' : 'side'}>{displayTeam(nextMatch.away)}</span>
+          </div>
+          <ul class="match-info">
+            <li>📅 {matchDay(nextMatch.date!)}{nextMatch.time && <> · <strong>{nextMatch.time}</strong></>}</li>
+            <li>📍 Γήπεδο {nextMatch.field ?? 'ανακοινώνεται'}</li>
+            {nextMatch.round && <li>🏆 {nextMatch.round}η αγωνιστική</li>}
+          </ul>
           <div class="countdown" id="countdown" data-target={athensIso(nextMatch.date, nextMatch.time)} hidden>
             <div><strong data-u="d">0</strong><span>Μέρες</span></div>
-            <div><strong data-u="h">0</strong><span>Ώρες</span></div>
-            <div><strong data-u="m">0</strong><span>Λεπτά</span></div>
+            <div><strong data-u="h">00</strong><span>Ώρες</span></div>
+            <div><strong data-u="m">00</strong><span>Λεπτά</span></div>
+            <div><strong data-u="s">00</strong><span>Δευτ.</span></div>
           </div>
         </>
       ) : <p class="meta">Δεν υπάρχουν προγραμματισμένοι αγώνες ακόμη.</p>}
@@ -104,10 +123,12 @@ const igLatest = igLatestData;
         let diff = Math.max(0, target - Date.now());
         const d = Math.floor(diff / 86400000); diff %= 86400000;
         const h = Math.floor(diff / 3600000); diff %= 3600000;
-        const m = Math.floor(diff / 60000);
-        set('d', d); set('h', h); set('m', m);
+        const m = Math.floor(diff / 60000); diff %= 60000;
+        const s = Math.floor(diff / 1000);
+        const two = (n) => String(n).padStart(2, '0');
+        set('d', d); set('h', two(h)); set('m', two(m)); set('s', two(s));
       };
-      tick(); box.hidden = false; setInterval(tick, 30000);
+      tick(); box.hidden = false; setInterval(tick, 1000);
     }
   </script>
 

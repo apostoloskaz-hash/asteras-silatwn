@@ -50,8 +50,16 @@ function readJson<T>(name: string, fallback: T): T {
 const emptyMeta: Meta = { lastUpdated: null, source: 'ΕΠΣ Χαλκιδικής', sourceUrl: 'https://www.epshalkidikis.gr/' };
 
 export const standings = readJson<Meta & { rows: StandingRow[] }>('standings.json', { ...emptyMeta, rows: [] });
-export const results = readJson<Meta & { matches: Match[] }>('results.json', { ...emptyMeta, matches: [] });
-export const fixtures = readJson<Meta & { matches: Match[] }>('fixtures.json', { ...emptyMeta, matches: [] });
+/** The league site sometimes misspells our village ("Συλλάτων"); show it correctly ("Σιλάτων"). */
+export function fixField(field: string | null): string | null {
+  return field ? field.replace(/Συλλάτων/g, 'Σιλάτων').replace(/ΣΥΛΛΑΤΩΝ/g, 'ΣΙΛΑΤΩΝ') : field;
+}
+function withFixedFields<T extends { matches: Match[] }>(data: T): T {
+  return { ...data, matches: data.matches.map((m) => ({ ...m, field: fixField(m.field) })) };
+}
+
+export const results = withFixedFields(readJson<Meta & { matches: Match[] }>('results.json', { ...emptyMeta, matches: [] }));
+export const fixtures = withFixedFields(readJson<Meta & { matches: Match[] }>('fixtures.json', { ...emptyMeta, matches: [] }));
 export const instagram = readJson<{ lastUpdated: string | null; posts: any[] }>('instagram.json', { lastUpdated: null, posts: [] });
 
 /** Format an ISO timestamp as Greek date/time for display. */

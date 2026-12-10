@@ -20,6 +20,11 @@ const { items } = Astro.props;
   // Advance every 5 seconds; pause while the user touches or hovers.
   const slider = document.getElementById('banner-slider');
   if (slider) {
+    // Start from a random slide: move a random number of slides from the front to the back.
+    const count = slider.children.length;
+    for (let i = Math.floor(Math.random() * count); i > 0; i--) slider.appendChild(slider.firstElementChild!);
+    // The browser keeps the old slide in view after reordering, so jump back to the start at once.
+    slider.scrollTo({ left: 0, behavior: 'instant' });
     let paused = false;
     slider.addEventListener('pointerdown', () => (paused = true));
     slider.addEventListener('pointerup', () => setTimeout(() => (paused = false), 3000));

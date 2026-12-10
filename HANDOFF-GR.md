@@ -12,7 +12,7 @@
 - Facebook: https://www.facebook.com/p/%CE%91%CF%83%CF%84%CE%AD%CF%81%CE%B1%CF%82-%CE%9D%CE%AD%CF%89%CE%BD-%CE%A3%CE%B9%CE%BB%CE%AC%CF%84%CF%89%CE%BD-61590168133958/
 - Instagram: https://www.instagram.com/asteras_neon_silaton/
 - Λογότυπο: θα παρθεί από τα social. Δεν υπάρχει ακόμα.
-- Domain: δεν έχει αγοραστεί ακόμα.
+- Domain: `silatafc.gr` (Papaki). Οι nameservers δείχνουν στο Cloudflare.
 
 ## Ανοιχτά ζητήματα
 1. Το «α.α.» στα αποτελέσματα της ΕΠΣ: δεν είναι γνωστό τι σημαίνει.

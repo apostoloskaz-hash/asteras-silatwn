@@ -1,5 +1,5 @@
 ---
-// Home page: next match, last result, mini standings, news, Facebook, sponsors.
+// Home page: next match, matches (results + upcoming) beside the standings, Facebook beside the latest news, gallery, sponsors.
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { standings, results, fixtures, formatGreekDate } from '../lib/data';
@@ -25,10 +25,8 @@ function matchDay(date: string): string {
 }
 
 const now = new Date();
-const news = (await getCollection('news', (n) => !n.data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 2)
-  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime()); // show the latest two, oldest first
+const latestNews = (await getCollection('news', (n) => !n.data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0];
 const sponsors = await getCollection('sponsors', (s) => s.data.active);
 const galleryLatest = (await getCollection('gallery', (p) => p.data.active))
   .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.order - b.data.order)
@@ -46,12 +44,33 @@ const centerItems = [
 const nextMatch = fixtures.matches
   .filter((m) => m.date && isOurTeam(m.home) || m.date && isOurTeam(m.away))
   .filter((m) => m.date && new Date(m.date) >= new Date(now.toISOString().slice(0, 10)))[0];
-const lastMatch = results.matches
-  .filter((m) => isOurTeam(m.home) || isOurTeam(m.away))
-  .filter((m) => m.homeScore !== null)
-  .at(-1);
-const miniTable = standings.rows.slice(0, 5);
-const ours = standings.rows.find((r) => isOurTeam(r.team));
+// Our played matches, oldest first. The last one is shown big; up to 4 before it in a list.
+const ourResults = results.matches
+  .filter((m) => (isOurTeam(m.home) || isOurTeam(m.away)) && m.homeScore !== null)
+  .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+const lastMatch = ourResults.at(-1);
+// Our next matches: dated ones from today, then the ones without a date yet. Up to 3.
+const today = now.toISOString().slice(0, 10);
+const upcoming = fixtures.matches
+  .filter((m) => (isOurTeam(m.home) || isOurTeam(m.away)) && m.homeScore === null && (!m.date || m.date >= today))
+  .sort((a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999'))
+  .slice(0, 3);
+// As many match rows as standings rows: previous results + the last one + the next matches.
+const totalRows = standings.rows.length || 7;
+const previousCount = Math.max(0, totalRows - 1 - upcoming.length);
+const previousResults = previousCount ? ourResults.slice(0, -1).slice(-previousCount) : [];
+/** Win / draw / loss for our club in a played match. */
+function outcome(m: { home: string; homeScore: number | null; awayScore: number | null }): 'win' | 'draw' | 'loss' {
+  const ourGoals = isOurTeam(m.home) ? m.homeScore! : m.awayScore!;
+  const theirGoals = isOurTeam(m.home) ? m.awayScore! : m.homeScore!;
+  return ourGoals > theirGoals ? 'win' : ourGoals < theirGoals ? 'loss' : 'draw';
+}
+const outcomeLabel = { win: 'Ν', draw: 'Ι', loss: 'Η' };
+/** Short Greek date, e.g. "6 Δεκ". */
+function shortDate(date: string | null): string {
+  if (!date) return 'Θα οριστεί';
+  return new Date(date + 'T12:00:00Z').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', day: 'numeric', month: 'short' });
+}
 const fbLatest = fbLatestData;
 ---
 <Layout title="Αρχική">
@@ -85,30 +104,65 @@ const fbLatest = fbLatestData;
     </div>
   </section>
 
-  <section class="grid-2 section">
-    <div class="card">
-      <h2>Τελευταίο αποτέλεσμα</h2>
+  <!-- Matches (previous results, the last one highlighted, next matches) beside the standings. Same height. -->
+  <section class="grid-2 section equal-row">
+    <div class="card matches-card">
+      <h2>Αγώνες</h2>
+      {previousResults.length > 0 && (
+        <ul class="match-list">
+          {previousResults.map((m) => (
+            <li>
+              <span class="ml-date">{shortDate(m.date)}</span>
+              <span class="ml-teams"><span class={teamClass(m.home, m.homeScore! > m.awayScore!)}>{displayTeam(m.home)}</span> <span class="score">{m.homeScore}–{m.awayScore}</span> <span class={teamClass(m.away, m.awayScore! > m.homeScore!)}>{displayTeam(m.away)}</span></span>
+              <span class={`badge ${outcome(m)}`}>{outcomeLabel[outcome(m)]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {lastMatch ? (
-        <>
-          <p class="teams"><span class={teamClass(lastMatch.home, lastMatch.homeScore! > lastMatch.awayScore!)}>{displayTeam(lastMatch.home)}</span> <span class="score">{lastMatch.homeScore} – {lastMatch.awayScore}</span> <span class={teamClass(lastMatch.away, lastMatch.awayScore! > lastMatch.homeScore!)}>{displayTeam(lastMatch.away)}</span></p>
-          <p class="muted">{new Date(lastMatch.date + 'T12:00:00').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-        </>
+        <div class="last-result">
+          <p class="lr-label">Τελευταίο αποτέλεσμα · {shortDate(lastMatch.date)}</p>
+          <p class="lr-line">
+            <span class={teamClass(lastMatch.home, lastMatch.homeScore! > lastMatch.awayScore!)}>{displayTeam(lastMatch.home)}</span>
+            <span class="lr-score">{lastMatch.homeScore} – {lastMatch.awayScore}</span>
+            <span class={teamClass(lastMatch.away, lastMatch.awayScore! > lastMatch.homeScore!)}>{displayTeam(lastMatch.away)}</span>
+          </p>
+        </div>
       ) : <p class="muted">Δεν υπάρχει αποτέλεσμα ακόμη.</p>}
-      <p><a class="more" href="/results">Όλα τα αποτελέσματα →</a></p>
+      {upcoming.length > 0 && (
+        <>
+          <p class="ml-head">Επόμενα</p>
+          <ul class="match-list">
+            {upcoming.map((m) => (
+              <li>
+                <span class="ml-date">{shortDate(m.date)}{m.time && <> · {m.time}</>}</span>
+                <span class="ml-teams"><span class={isOurTeam(m.home) ? 'ours-name' : ''}>{displayTeam(m.home)}</span> <span class="vs-small">vs</span> <span class={isOurTeam(m.away) ? 'ours-name' : ''}>{displayTeam(m.away)}</span></span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p class="card-foot"><a class="more" href="/results">Όλα τα αποτελέσματα και το πρόγραμμα →</a></p>
     </div>
-    <div class="card fb-card">
-      <h2>Facebook</h2>
-      {/* Fixed size: same box with or without photo, whatever the photo's size. */}
-      <a class="fb-media" href={fbLatest.postUrl || club.facebookUrl} target="_blank" rel="noopener">
-        {fbLatest.image
-          ? <img src={fbLatest.image} alt="Τελευταία ανάρτηση Facebook" loading="lazy" />
-          : <img class="fb-logo" src={club.logo} alt="" loading="lazy" />}
-      </a>
-      <p class="fb-caption">{fbLatest.caption || 'Δείτε τα νέα μας στη σελίδα Facebook του συλλόγου.'}</p>
-      <p class="fb-links">
-        {fbLatest.postUrl && <a class="more" href={fbLatest.postUrl} target="_blank" rel="noopener">Δείτε την ανάρτηση →</a>}
-        <a class="more" href={club.facebookUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Facebook →</a>
-      </p>
+
+    <div class="card">
+      <h2>Βαθμολογία</h2>
+      {standings.rows.length ? (
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>#</th><th>Ομάδα</th><th>Αγ.</th><th>Γκολ</th><th>Βαθμοί</th></tr></thead>
+            <tbody>
+              {standings.rows.map((r) => (
+                <tr class={isOurTeam(r.team) ? 'ours' : ''}>
+                  <td>{r.pos}</td><td class="team-cell">{displayTeam(r.team)}</td><td>{r.played}</td><td>{r.gf}-{r.ga}</td><td><strong>{r.points}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : <p class="muted">Τα δεδομένα βαθμολογίας θα εμφανιστούν σύντομα.</p>}
+      <p class="muted">Πηγή: <a href={standings.sourceUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a> · Ενημέρωση: {formatGreekDate(standings.lastUpdated)}</p>
+      <p class="card-foot"><a class="more" href="/standings">Πλήρης βαθμολογία →</a></p>
     </div>
   </section>
 
@@ -131,39 +185,34 @@ const fbLatest = fbLatestData;
     }
   </script>
 
-  <section class="card">
-    <h2>Βαθμολογία</h2>
-    {miniTable.length ? (
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>#</th><th>Ομάδα</th><th>Αγ.</th><th>Βαθμοί</th></tr></thead>
-          <tbody>
-            {miniTable.map((r) => (
-              <tr class={isOurTeam(r.team) ? 'ours' : ''}>
-                <td>{r.pos}</td><td class="team-cell">{displayTeam(r.team)}</td><td>{r.played}</td><td><strong>{r.points}</strong></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ) : <p class="muted">Τα δεδομένα βαθμολογίας θα εμφανιστούν σύντομα.</p>}
-    <p class="muted">Πηγή: <a href={standings.sourceUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a> · Τελευταία ενημέρωση: {formatGreekDate(standings.lastUpdated)}</p>
-    <p><a href="/standings">Πλήρης βαθμολογία →</a></p>
-  </section>
-
-  <section>
-    <h2>Νέα</h2>
-    <div class="grid-2">
-      {news.length ? news.map((n) => (
-        <a class="card" href={`/news/${n.id}`} style="text-decoration:none;color:inherit">
-          {n.data.cover && <img class="news-thumb" src={n.data.cover} alt="" loading="lazy" />}
-          <strong>{n.data.title}</strong>
-          <p class="muted">{n.data.date.toLocaleDateString('el-GR')}</p>
-          <p>{n.data.summary}</p>
+  <!-- Facebook post beside the latest club news. Same height. -->
+  <section class="grid-2 section equal-row">
+    <div class="card">
+      <h2>Facebook</h2>
+      {fbLatest.image && (
+        <a href={fbLatest.postUrl || club.facebookUrl} target="_blank" rel="noopener">
+          <img class="post-img" src={fbLatest.image} alt="Τελευταία ανάρτηση Facebook" loading="lazy" />
         </a>
-      )) : <p class="muted">Δεν υπάρχουν νέα ακόμη.</p>}
+      )}
+      {fbLatest.caption && <p class="fb-caption">{fbLatest.caption}</p>}
+      <p class="card-foot fb-links">
+        {fbLatest.postUrl && <a class="more" href={fbLatest.postUrl} target="_blank" rel="noopener">Δείτε την ανάρτηση →</a>}
+        <a class="more" href={club.facebookUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Facebook →</a>
+      </p>
     </div>
-    <p><a href="/news">Όλα τα νέα →</a></p>
+
+    <div class="card">
+      <h2>Τελευταίο νέο</h2>
+      {latestNews ? (
+        <a class="news-card" href={`/news/${latestNews.id}`}>
+          {latestNews.data.cover && <img class="post-img" src={latestNews.data.cover} alt="" loading="lazy" />}
+          <strong>{latestNews.data.title}</strong>
+          <p class="muted">{latestNews.data.date.toLocaleDateString('el-GR')}</p>
+          <p>{latestNews.data.summary}</p>
+        </a>
+      ) : <p class="muted">Δεν υπάρχουν νέα ακόμη.</p>}
+      <p class="card-foot"><a class="more" href="/news">Όλα τα νέα →</a></p>
+    </div>
   </section>
 
   <section class="card">

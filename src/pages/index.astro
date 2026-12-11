@@ -49,13 +49,16 @@ const ourResults = results.matches
   .filter((m) => (isOurTeam(m.home) || isOurTeam(m.away)) && m.homeScore !== null)
   .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
 const lastMatch = ourResults.at(-1);
-const previousResults = ourResults.slice(-5, -1);
 // Our next matches: dated ones from today, then the ones without a date yet. Up to 3.
 const today = now.toISOString().slice(0, 10);
 const upcoming = fixtures.matches
   .filter((m) => (isOurTeam(m.home) || isOurTeam(m.away)) && m.homeScore === null && (!m.date || m.date >= today))
   .sort((a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999'))
   .slice(0, 3);
+// As many match rows as standings rows: previous results + the last one + the next matches.
+const totalRows = standings.rows.length || 7;
+const previousCount = Math.max(0, totalRows - 1 - upcoming.length);
+const previousResults = previousCount ? ourResults.slice(0, -1).slice(-previousCount) : [];
 /** Win / draw / loss for our club in a played match. */
 function outcome(m: { home: string; homeScore: number | null; awayScore: number | null }): 'win' | 'draw' | 'loss' {
   const ourGoals = isOurTeam(m.home) ? m.homeScore! : m.awayScore!;
@@ -65,7 +68,7 @@ function outcome(m: { home: string; homeScore: number | null; awayScore: number 
 const outcomeLabel = { win: 'Ν', draw: 'Ι', loss: 'Η' };
 /** Short Greek date, e.g. "6 Δεκ". */
 function shortDate(date: string | null): string {
-  if (!date) return 'Ημ/νία ανακοινώνεται';
+  if (!date) return 'Θα οριστεί';
   return new Date(date + 'T12:00:00Z').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', day: 'numeric', month: 'short' });
 }
 const fbLatest = fbLatestData;

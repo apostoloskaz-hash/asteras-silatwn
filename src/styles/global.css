@@ -178,9 +178,10 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 
 /* Matches card: previous results, the last one highlighted, next matches. */
 .match-list { list-style: none; margin: 0 0 10px; padding: 0; }
-.match-list li { display: grid; grid-template-columns: 7.5em 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.match-list li { display: grid; grid-template-columns: 6.5em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
 .match-list li:last-child { border-bottom: 0; }
-.ml-date { color: var(--muted); font-size: .82rem; }
+.ml-date { color: var(--muted); font-size: .82rem; white-space: nowrap; }
+.ml-teams { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ml-teams .score { font-family: var(--font-head); padding: 0 3px; }
 .vs-small { color: var(--muted); font-size: .8rem; padding: 0 3px; }
 .badge { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--white); font-size: .75rem; font-weight: 800; }
@@ -203,3 +204,9 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
   white-space: pre-line;
 }
 .fb-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+/* Phones: date on its own small line, team names may wrap, so nothing is cut. */
+@media (max-width: 600px) {
+  .match-list li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .match-list .ml-date { grid-column: 1 / -1; }
+  .match-list .ml-teams { white-space: normal; }
+}

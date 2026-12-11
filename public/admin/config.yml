@@ -121,3 +121,4 @@ collections:
           - { label: Λεζάντα (σύντομη περιγραφή), name: caption, widget: text, required: false }
           - { label: Σύνδεσμος ανάρτησης (link από Instagram), name: postUrl, widget: string, required: false }
           - { label: Ημερομηνία ανάρτησης, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false, required: false }
+          - { label: "Κράτα αυτή την ανάρτηση (να μην αλλάζει αυτόματα)", name: keepManual, widget: boolean, default: false, required: false, hint: "Αν είναι ανοιχτό, η αυτόματη λήψη από το Instagram δεν αλλάζει την ανάρτηση. Αν είναι κλειστό, η ανάρτηση αλλάζει μόνο όταν βγει στο Instagram κάποια με νεότερη ημερομηνία." }

@@ -7,11 +7,14 @@
 // Writes: src/data/instagram-latest.json (same shape the /admin form uses)
 //         public/images/instagram/latest.jpg (the post image, downloaded so the site serves it)
 // FAIL-SAFE: on any error the existing files are kept and the script exits with code 1.
+// MANUAL EDITS ARE KEPT: the script does not overwrite the post saved from /admin when
+//   - "keepManual" is ticked in /admin (pinned post), or
+//   - the saved post's date is newer than the newest Instagram post.
 //
 // Run manually:  IG_ACCESS_TOKEN=... node scripts/fetch-instagram.mjs
 // Requires Node 18+ (global fetch). No extra packages.
 
-import { writeFileSync, mkdirSync, renameSync } from 'node:fs';
+import { writeFileSync, mkdirSync, renameSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,7 +42,22 @@ function imageUrlOf(post) {
   return null;
 }
 
+/** Reads the post currently saved (from /admin or a previous run). Never throws. */
+function readCurrent() {
+  try {
+    return JSON.parse(readFileSync(JSON_PATH, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
 async function main() {
+  const current = readCurrent();
+  if (current.keepManual === true) {
+    console.log('Post is pinned in /admin ("keepManual"). Nothing changed.');
+    return;
+  }
+
   const url = `${API}?fields=${encodeURIComponent(FIELDS)}&limit=10&access_token=${encodeURIComponent(token)}`;
   const res = await fetch(url, { headers: { 'User-Agent': 'AsterasSilatwnSite/1.0' } });
   if (!res.ok) throw new Error(`Instagram API returned HTTP ${res.status}. Check the token (it may have expired).`);
@@ -51,6 +69,19 @@ async function main() {
   const post = posts.find((p) => imageUrlOf(p));
   if (!post) throw new Error('No post with an image found among the latest 10.');
   const imageUrl = imageUrlOf(post);
+  const postDate = (post.timestamp ?? '').slice(0, 10);
+
+  // A post entered by hand in /admin with a newer date wins until Instagram has something newer.
+  const currentDate = String(current.date ?? '').slice(0, 10);
+  if (currentDate && postDate && currentDate > postDate) {
+    console.log(`Saved post (${currentDate}) is newer than Instagram's (${postDate}). Nothing changed.`);
+    return;
+  }
+  // Same post already saved: nothing to do (also avoids replacing a hand-picked image).
+  if (current.postUrl && current.postUrl === post.permalink) {
+    console.log('Latest Instagram post is already on the site. Nothing changed.');
+    return;
+  }
 
   // Download the image now: Instagram CDN links expire.
   const imgRes = await fetch(imageUrl);
@@ -67,7 +98,8 @@ async function main() {
     image: '/images/instagram/latest.jpg',
     caption: (post.caption ?? '').trim(),
     postUrl: post.permalink ?? '',
-    date: (post.timestamp ?? '').slice(0, 10),
+    date: postDate,
+    keepManual: false,
   };
   const tmpJson = JSON_PATH + '.tmp';
   writeFileSync(tmpJson, JSON.stringify(data, null, 2) + '\n', 'utf8');

@@ -19,19 +19,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # No token yet: stop quietly (green run) instead of failing every day.
+      - name: Check that the token is set
+        id: token
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "IG_ACCESS_TOKEN is not set. Skipping. See SETUP-GUIDE-GR.md."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.token.outputs.ok == 'true'
         with:
           node-version: 22
 
       # If this fails (e.g. expired token), the old post stays on the site and the run shows a red error.
       - name: Fetch latest Instagram post
+        if: steps.token.outputs.ok == 'true'
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: node scripts/fetch-instagram.mjs
 
       - name: Commit only if the post changed
+        if: steps.token.outputs.ok == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -40,5 +57,6 @@ jobs:
             echo "No new post. Nothing to commit."
           else
             git commit -m "Update latest Instagram post"
+            git pull --rebase
             git push
           fi

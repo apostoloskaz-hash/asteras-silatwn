@@ -215,3 +215,8 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
   .match-list .ml-date { grid-column: 1 / -1; }
   .match-list .ml-teams { white-space: normal; }
 }
+
+/* Footer credit: Kazaworks wordmark (Orbitron, as on the Kazaworks site). */
+.made-by { text-align: center; margin: 14px 0 0; font-size: .8rem; opacity: .85; }
+.kazaworks { font-family: Orbitron, "Arial Black", sans-serif; font-weight: 700; letter-spacing: .06em; text-decoration: none; color: var(--white); margin-left: 4px; transition: color .3s; }
+.kazaworks:hover { color: #5ee7ff; }

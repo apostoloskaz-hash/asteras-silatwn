@@ -3,6 +3,7 @@
 // Each card opens the sponsor's site in a new tab, when the site is filled in /admin.
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import { logoOf } from '../lib/sponsors';
 const all = (await getCollection('sponsors', (s) => s.data.active))
   .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
 const sponsors = [
@@ -16,7 +17,7 @@ const sponsors = [
   <div class="sponsor-cards">
     {sponsors.map((s) => (
       <a class="sponsor-card" href={s.data.website || undefined} target="_blank" rel="sponsored noopener">
-        <span class="sc-logo"><img src={s.data.logo} alt={s.data.name} loading="lazy" /></span>
+        <span class="sc-logo"><img src={logoOf(s.id, s.data.logo)} alt={s.data.name} loading="lazy" /></span>
       </a>
     ))}
   </div>

@@ -3,7 +3,7 @@
 // Runs before every build (see "prebuild" in package.json). The original logos are untouched.
 //
 // For each public/images/sponsors/<name>.<png|jpg|jpeg|webp>:
-//   writes public/images/sponsors/mono/<name>.png
+//   writes public/images/sponsors/mono/<name>.png (also for downloaded logos in sponsors/remote/)
 // How: the background colour is read from the logo's edges; every pixel that is clearly lighter
 // or darker than the background becomes white, the rest becomes transparent. Then the empty
 // border is cut off. If a logo cannot be read, it is skipped and the site shows the original
@@ -28,7 +28,11 @@ try {
 }
 
 mkdirSync(OUT, { recursive: true });
-const files = readdirSync(SRC).filter((f) => /\.(png|jpe?g|webp)$/i.test(f));
+const REMOTE = path.join(SRC, 'remote');
+const files = [
+  ...readdirSync(SRC).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)),
+  ...(existsSync(REMOTE) ? readdirSync(REMOTE).filter((f) => /\.(png|jpe?g|webp|svg|gif)$/i.test(f)).map((f) => path.join('remote', f)) : []),
+];
 let made = 0;
 for (const file of files) {
   const src = path.join(SRC, file);

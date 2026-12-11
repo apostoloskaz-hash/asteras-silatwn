@@ -23,6 +23,7 @@ for (const file of readdirSync(SPONSORS_DIR).filter((f) => f.endsWith('.json')))
   const data = JSON.parse(readFileSync(jsonPath, 'utf8'));
   const logo = data.logo ?? '';
 
+  if (/^https?:\/\//i.test(logo)) continue; // a web address: downloaded by fetch-sponsor-logos.mjs
   if (!logo.startsWith(LOGO_DIR)) {
     console.warn(`[sponsors] ${file}: logo "${logo}" is not under ${LOGO_DIR}, skipped.`);
     continue;

@@ -187,12 +187,10 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .badge.win { background: var(--green); }
 .badge.draw { background: #8a948d; }
 .badge.loss { background: #c0392b; }
-.last-result { background: var(--green-dark); color: var(--white); border-radius: 10px; padding: 14px 16px; margin: 4px 0 14px; text-align: center; }
-.last-result .lr-label { margin: 0 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
-.last-result .lr-line { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; font-weight: 800; font-size: 1.02rem; }
-.last-result .lr-score { font-family: var(--font-head); font-size: 1.9rem; background: var(--white); color: var(--green-dark); border-radius: 8px; padding: 2px 12px; }
-.last-result .ours-name { color: #b8f5c9; }
-.last-result .win { color: var(--white); }
+.last-result { background: var(--green-soft); border-left: 4px solid var(--green); border-radius: 8px; padding: 8px 12px; margin: 2px 0 12px; }
+.last-result .lr-label { margin: 0 0 2px; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--green-dark); font-weight: 700; }
+.last-result .lr-line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 700; font-size: .98rem; }
+.last-result .lr-score { font-family: var(--font-head); font-size: 1.15rem; background: var(--green); color: var(--white); border-radius: 6px; padding: 0 8px; }
 .ml-head { margin: 4px 0 2px; font-weight: 800; color: var(--green-dark); text-transform: uppercase; font-size: .8rem; letter-spacing: .05em; }
 
 /* Facebook post and latest news: photo at full width, text cut to a few lines. */

@@ -27,8 +27,8 @@ function matchDay(date: string): string {
 const now = new Date();
 const news = (await getCollection('news', (n) => !n.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3)
-  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime()); // show the latest three, oldest first
+  .slice(0, 2)
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime()); // show the latest two, oldest first
 const sponsors = await getCollection('sponsors', (s) => s.data.active);
 const galleryLatest = (await getCollection('gallery', (p) => p.data.active))
   .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.order - b.data.order)
@@ -96,16 +96,19 @@ const fbLatest = fbLatestData;
       ) : <p class="muted">Δεν υπάρχει αποτέλεσμα ακόμη.</p>}
       <p><a class="more" href="/results">Όλα τα αποτελέσματα →</a></p>
     </div>
-    <div class="card">
+    <div class="card fb-card">
       <h2>Facebook</h2>
-      {fbLatest.image && (
-        <a href={fbLatest.postUrl || club.facebookUrl} target="_blank" rel="noopener">
-          <img src={fbLatest.image} alt="Τελευταία ανάρτηση Facebook" loading="lazy" />
-        </a>
-      )}
-      {fbLatest.caption && <p class="fb-caption">{fbLatest.caption}</p>}
-      {fbLatest.postUrl && <p><a class="more" href={fbLatest.postUrl} target="_blank" rel="noopener">Δείτε την ανάρτηση →</a></p>}
-      <p><a class="more" href={club.facebookUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Facebook →</a></p>
+      {/* Fixed size: same box with or without photo, whatever the photo's size. */}
+      <a class="fb-media" href={fbLatest.postUrl || club.facebookUrl} target="_blank" rel="noopener">
+        {fbLatest.image
+          ? <img src={fbLatest.image} alt="Τελευταία ανάρτηση Facebook" loading="lazy" />
+          : <img class="fb-logo" src={club.logo} alt="" loading="lazy" />}
+      </a>
+      <p class="fb-caption">{fbLatest.caption || 'Δείτε τα νέα μας στη σελίδα Facebook του συλλόγου.'}</p>
+      <p class="fb-links">
+        {fbLatest.postUrl && <a class="more" href={fbLatest.postUrl} target="_blank" rel="noopener">Δείτε την ανάρτηση →</a>}
+        <a class="more" href={club.facebookUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Facebook →</a>
+      </p>
     </div>
   </section>
 

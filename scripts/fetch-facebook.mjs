@@ -64,6 +64,9 @@ async function main() {
   const post = posts[0];
   const imageUrl = post.full_picture ?? null;
   const postDate = (post.created_time ?? '').slice(0, 10);
+  // permalink_url points to a wrong profile id on "new Pages experience" pages, so the link
+  // does not open the post. facebook.com/<PAGEID_POSTID> opens the post on web and in the app.
+  const postUrl = post.id ? `https://www.facebook.com/${post.id}` : (post.permalink_url ?? '');
 
   // A post entered by hand in /admin with a newer date wins until Facebook has something newer.
   const currentDate = String(current.date ?? '').slice(0, 10);
@@ -72,7 +75,7 @@ async function main() {
     return;
   }
   // Same post already saved: nothing to do (also avoids replacing a hand-picked image).
-  if (current.postUrl && current.postUrl === post.permalink_url) {
+  if (current.postUrl && current.postUrl === postUrl) {
     console.log('Latest Facebook post is already on the site. Nothing changed.');
     return;
   }
@@ -95,7 +98,7 @@ async function main() {
   const data = {
     image,
     caption: (post.message ?? '').trim(),
-    postUrl: post.permalink_url ?? '',
+    postUrl,
     date: postDate,
     keepManual: false,
   };

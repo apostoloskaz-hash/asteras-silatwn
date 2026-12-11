@@ -1,14 +1,39 @@
 ---
 // Base layout: header, footer (club info and links), SEO tags.
-// Analytics: Cloudflare Web Analytics is added by Cloudflare itself, not here.
 // Social icons: official Facebook/Instagram marks as inline SVG (paths from Simple Icons, CC0).
 import '../styles/global.css';
 import club from '../data/club.json';
 import { getCollection } from 'astro:content';
 
-interface Props { title: string; description?: string; image?: string; }
-const { title, description = club.aboutText, image = '/images/og-default.svg' } = Astro.props;
+// SEO: every page gets a title, a description, a canonical link to https://silatafc.gr and a share image.
+// fullTitle: use the title as-is (the home page), instead of "<title> | <club name>".
+// noindex: keep the page out of Google (the 404 page).
+interface Props { title: string; description?: string; image?: string; fullTitle?: boolean; noindex?: boolean; }
+const defaultDescription =
+  `${club.name}: ο ποδοσφαιρικός σύλλογος των Νέων Σιλάτων Χαλκιδικής (από το ${club.founded}). ` +
+  `Πρόγραμμα αγώνων, αποτελέσματα, βαθμολογία ${club.league.split(',')[0]}, νέα και φωτογραφίες.`;
+const { title, description = defaultDescription, image = '/images/team.jpg', fullTitle = false, noindex = false } = Astro.props;
+const pageTitle = fullTitle ? title : `${title} | ${club.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const isHome = Astro.url.pathname === '/';
+// Structured data for Google (club name, logo, social pages, ground). Home page only.
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsOrganization',
+  name: club.name,
+  alternateName: [club.shortName, 'Asteras Neon Silaton', 'silatafc.gr'],
+  sport: 'Soccer',
+  url: 'https://silatafc.gr/',
+  logo: new URL(club.logo, Astro.site).toString(),
+  image: new URL(club.teamPhoto, Astro.site).toString(),
+  foundingDate: club.founded,
+  email: club.email || undefined,
+  telephone: club.phone || undefined,
+  address: { '@type': 'PostalAddress', addressLocality: 'Νέα Σύλατα', addressRegion: 'Χαλκιδική', addressCountry: 'GR' },
+  location: { '@type': 'Place', name: club.homeGround, hasMap: club.mapUrl },
+  sameAs: [club.facebookUrl, club.instagramUrl].filter(Boolean),
+};
+const siteJsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: club.name, alternateName: 'silatafc.gr', url: 'https://silatafc.gr/' };
 const navItems = [
   ['/', 'Αρχική'], ['/news', 'Νέα'], ['/standings', 'Βαθμολογία'],
   ['/results', 'Αποτελέσματα'], ['/gallery', 'Φωτογραφίες'], ['/board', 'Διοίκηση'], ['/sponsors', 'Χορηγοί'], ['/contact', 'Επικοινωνία'],
@@ -21,14 +46,20 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | {club.name}</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={title} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={club.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta property="og:locale" content="el_GR" />
     <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />}
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />}
+    <link rel="apple-touch-icon" href="/images/logo.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&text=KAZAWORKS&display=swap" />
     <!-- Cloudflare Web Analytics (visitor stats, no cookies). Added by hand so visitors from Greece/EU are

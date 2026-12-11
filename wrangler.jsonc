@@ -2,15 +2,16 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "asteras-silatwn",
   "compatibility_date": "2026-01-01",
-  // Small script that only handles the contact form (POST /api/contact). Everything else is the static site.
+  // Small script: contact form (POST /api/contact) and redirects to https://silatafc.gr. Everything else is the static site.
   "main": "./worker/index.js",
   "previews": {},
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Only /api/* reaches the script first; all pages are served straight from ./dist.
-    "run_worker_first": ["/api/*"]
+    // The script runs first for pages and /api/* (contact form, and the redirect of www/workers.dev to
+    // https://silatafc.gr, see worker/index.js). Images and CSS/JS skip it: they stay free and fast.
+    "run_worker_first": ["/*", "!/_astro/*", "!/images/*", "!/admin/*", "!/favicon.svg"]
   },
   // Contact form emails: may only go to the club's address (Cloudflare Email Routing).
   "send_email": [

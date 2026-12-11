@@ -6,7 +6,7 @@ import Gallery from '../components/Gallery.astro';
 const photos = (await getCollection('gallery', (p) => p.data.active))
   .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.order - b.data.order);
 ---
-<Layout title="Φωτογραφίες">
+<Layout title="Φωτογραφίες" description="Φωτογραφίες από τους αγώνες και τη ζωή του Αστέρα Νέων Σιλάτων Χαλκιδικής.">
   <h1>Φωτογραφίες</h1>
   <section class="card">
     <Gallery items={photos} />

@@ -12,7 +12,9 @@ export function logoOf(id: string, logo: string): string {
   if (!/^https?:\/\//i.test(logo)) return logo;
   const dir = path.join(PUBLIC, 'images', 'sponsors', 'remote');
   const found = existsSync(dir) ? readdirSync(dir).find((f) => path.parse(f).name === id) : undefined;
-  return found ? `/images/sponsors/remote/${found}` : logo;
+  if (found) return `/images/sponsors/remote/${found}`;
+  // A home page address whose logo could not be fetched: show the placeholder instead of a broken image.
+  return /\.(png|jpe?g|webp|svg|gif|avif)(\?.*)?$/i.test(logo) ? logo : '/images/sponsor-placeholder.svg';
 }
 
 /** The white copy of the logo, or null when there is none. */

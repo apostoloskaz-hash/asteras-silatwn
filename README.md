@@ -73,5 +73,5 @@
 
 ## Εκκρεμότητες
 
-- Instagram: η αυτόματη ανάρτηση θα προστεθεί μετά τη ρύθμιση της Meta (βλ. οδηγίες σύνδεσης).
+- Facebook: η τελευταία ανάρτηση της σελίδας τραβιέται αυτόματα (`scripts/fetch-facebook.mjs`), όταν μπει το μυστικό `FB_PAGE_TOKEN` (βλ. SETUP-GUIDE-GR.md, "Facebook αυτόματα").
 - Domain: `silatafc.gr` (αγορά από Papaki, DNS στο Cloudflare).

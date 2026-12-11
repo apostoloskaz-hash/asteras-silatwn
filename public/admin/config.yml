@@ -113,11 +113,12 @@ collections:
             fields:
               - { label: Ρόλος (π.χ. Πρόεδρος, Ταμίας, Μέλος), name: role, widget: string }
               - { label: Ονοματεπώνυμο, name: name, widget: string }
-      - name: instagram
-        label: Τελευταία ανάρτηση Instagram
-        file: src/data/instagram-latest.json
+      - name: facebook
+        label: Τελευταία ανάρτηση Facebook
+        file: src/data/facebook-latest.json
         fields:
-          - { label: Εικόνα ανάρτησης, name: image, widget: image, required: false, media_folder: public/images/instagram, public_folder: /images/instagram }
+          - { label: Εικόνα ανάρτησης, name: image, widget: image, required: false, media_folder: public/images/facebook, public_folder: /images/facebook }
           - { label: Λεζάντα (σύντομη περιγραφή), name: caption, widget: text, required: false }
-          - { label: Σύνδεσμος ανάρτησης (link από Instagram), name: postUrl, widget: string, required: false }
+          - { label: Σύνδεσμος ανάρτησης (link από Facebook), name: postUrl, widget: string, required: false }
           - { label: Ημερομηνία ανάρτησης, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false, required: false }
+          - { label: "Κράτα αυτή την ανάρτηση (να μην αλλάζει αυτόματα)", name: keepManual, widget: boolean, default: false, required: false, hint: "Αν είναι ανοιχτό, η αυτόματη λήψη από το Facebook δεν αλλάζει την ανάρτηση. Αν είναι κλειστό, η ανάρτηση αλλάζει μόνο όταν βγει στο Facebook κάποια με νεότερη ημερομηνία." }

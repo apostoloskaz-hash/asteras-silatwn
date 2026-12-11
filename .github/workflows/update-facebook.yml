@@ -1,0 +1,64 @@
+# Fetches the latest Facebook Page post (official Graph API) and commits it only when it changed.
+# Needs the repository secret FB_PAGE_TOKEN (see SETUP-GUIDE-GR.md, "Facebook αυτόματα").
+name: Update Facebook post
+
+on:
+  schedule:
+    - cron: '43 5,11,17 * * *'   # three times a day (05:43, 11:43, 17:43 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-post
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # No token yet: stop quietly (green run) instead of failing every day.
+      - name: Check that the token is set
+        id: token
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: |
+          if [ -z "$FB_PAGE_TOKEN" ]; then
+            echo "FB_PAGE_TOKEN is not set. Skipping. See SETUP-GUIDE-GR.md."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      # If this fails (e.g. expired token), the old post stays on the site and the run shows a red error.
+      - name: Fetch latest Facebook post
+        if: steps.token.outputs.ok == 'true'
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+        run: node scripts/fetch-facebook.mjs
+
+      - name: Commit only if the post changed
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/facebook-latest.json
+          [ -f public/images/facebook/latest.jpg ] && git add public/images/facebook/latest.jpg
+          if git diff --cached --quiet; then
+            echo "No new post. Nothing to commit."
+          else
+            git commit -m "Update latest Facebook post"
+            git pull --rebase
+            git push
+          fi

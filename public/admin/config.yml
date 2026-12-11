@@ -43,7 +43,7 @@ collections:
     fields:
       - { label: Όνομα χορηγού, name: name, widget: string }
       - { label: Λογότυπο, name: logo, widget: image, media_folder: public/images/sponsors, public_folder: /images/sponsors }
-      - { label: Ιστότοπος (πλήρες link), name: website, widget: string }
+      - { label: Ιστότοπος (link), name: website, widget: string, required: false, hint: "π.χ. www.site.gr — με κλικ στο λογότυπο ανοίγει σε νέα καρτέλα. Κενό = χωρίς link." }
       - label: Κατηγορία
         name: tier
         widget: select
@@ -62,7 +62,7 @@ collections:
     fields:
       - { label: Όνομα (για εσάς), name: name, widget: string }
       - { label: Εικόνα banner, name: image, widget: image, media_folder: public/images/banners, public_folder: /images/banners }
-      - { label: Ιστότοπος χορηγού (πλήρες link), name: website, widget: string }
+      - { label: Ιστότοπος χορηγού (link), name: website, widget: string, required: false, hint: "π.χ. www.site.gr — ανοίγει σε νέα καρτέλα. Κενό = χωρίς link." }
       - label: Θέση
         name: position
         widget: select

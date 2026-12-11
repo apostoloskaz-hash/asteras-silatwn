@@ -13,6 +13,8 @@ const navItems = [
   ['/', 'Αρχική'], ['/news', 'Νέα'], ['/standings', 'Βαθμολογία'],
   ['/results', 'Αποτελέσματα'], ['/gallery', 'Φωτογραφίες'], ['/board', 'Διοίκηση'], ['/sponsors', 'Χορηγοί'], ['/contact', 'Επικοινωνία'],
 ];
+// Site credit in the footer: the Kazaworks wordmark links to this page.
+const KAZAWORKS_URL = 'https://kazaworks.gr';
 ---
 <!doctype html>
 <html lang="el">
@@ -28,6 +30,7 @@ const navItems = [
     <meta property="og:locale" content="el_GR" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&text=KAZAWORKS&display=swap" />
     <!-- Cloudflare Web Analytics (visitor stats, no cookies). Added by hand so visitors from Greece/EU are
          counted too: the automatic setup on this account skips EU visitors. -->
     <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b8f248bfae3b4a2bbcda2927ef316814"}'></script>
@@ -35,7 +38,7 @@ const navItems = [
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /><span class="brand-text">{club.name}<small>{club.founded}</small></span></a>
+        <a class="brand" href="/" aria-label="Αστέρας Νέων Σιλάτων, αρχική"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /></a>
         <button class="menu-toggle" aria-expanded="false" aria-controls="nav" id="menu-btn">Μενού</button>
         <nav class="nav" id="nav">
           {navItems.map(([href, label]) => <a href={href}>{label}</a>)}
@@ -59,17 +62,16 @@ const navItems = [
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="wrap">
-        <p>
-          <img class="footer-logo" src={club.logo} alt="" width="96" height="96" />
-          {club.name} · {club.league}<br />
-          {club.homeGround}<br />
-          Πηγή αποτελεσμάτων: <a href={club.leagueUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a>
-        </p>
+      <div class="wrap footer-row">
+        <img class="footer-logo" src={club.logo} alt={club.name} width="44" height="44" />
         <p class="footer-links">
           <a href={club.facebookUrl} target="_blank" rel="noopener">Facebook</a> ·
           <a href={club.instagramUrl} target="_blank" rel="noopener">Instagram</a> ·
           <a href="/contact">Επικοινωνία</a>
+        </p>
+        <p class="made-by">
+          Κατασκευή ιστοσελίδας:
+          <a class="kazaworks" href={KAZAWORKS_URL} target="_blank" rel="noopener" aria-label="Kazaworks">KAZAWORKS</a>
         </p>
       </div>
     </footer>

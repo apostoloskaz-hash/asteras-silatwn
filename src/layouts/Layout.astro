@@ -59,13 +59,8 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="wrap">
-        <p>
-          <img class="footer-logo" src={club.logo} alt="" width="96" height="96" />
-          {club.name} · {club.league}<br />
-          {club.homeGround}<br />
-          Πηγή αποτελεσμάτων: <a href={club.leagueUrl} target="_blank" rel="noopener">ΕΠΣ Χαλκιδικής</a>
-        </p>
+      <div class="wrap footer-row">
+        <img class="footer-logo" src={club.logo} alt={club.name} width="44" height="44" />
         <p class="footer-links">
           <a href={club.facebookUrl} target="_blank" rel="noopener">Facebook</a> ·
           <a href={club.instagramUrl} target="_blank" rel="noopener">Instagram</a> ·

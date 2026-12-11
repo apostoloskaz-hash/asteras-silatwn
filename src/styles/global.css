@@ -93,7 +93,7 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 /* Main sponsor banner and footer slots */
 .main-banner { display: block; background: var(--white); text-align: center; padding: 14px; }
 .main-banner img { max-height: 96px; margin: 0 auto; }
-.site-footer { background: var(--green-dark); color: var(--white); margin-top: 40px; padding: 28px 0 20px; font-size: .92rem; }
+.site-footer { background: var(--green-dark); color: var(--white); margin-top: 40px; padding: 12px 0; font-size: .9rem; }
 .site-footer a { color: var(--white); }
 .footer-sponsors { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; margin-bottom: 18px; }
 .footer-sponsors img { max-height: 52px; background: var(--white); border-radius: 6px; padding: 4px; }
@@ -118,7 +118,7 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 
 /* Club logo images */
 .brand .logo { width: 84px; height: 84px; object-fit: contain; padding: 0; }
-.footer-logo { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 10px; display: block; }
+.footer-logo { width: 44px; height: 44px; object-fit: contain; display: block; }
 /* Photo gallery grid */
 .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 @media (min-width: 800px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -217,6 +217,11 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 }
 
 /* Footer credit: Kazaworks wordmark (Orbitron, as on the Kazaworks site). */
-.made-by { text-align: center; margin: 14px 0 0; font-size: .8rem; opacity: .85; }
+.made-by { margin: 0; font-size: .8rem; opacity: .85; white-space: nowrap; }
+/* Compact footer: crest left, links middle, Kazaworks credit at the right edge */
+.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+@media (max-width: 600px) {
+  .footer-row { flex-direction: column; gap: 8px; }
+}
 .kazaworks { font-family: Orbitron, "Arial Black", sans-serif; font-weight: 700; letter-spacing: .06em; text-decoration: none; color: var(--white); margin-left: 4px; transition: color .3s; }
 .kazaworks:hover { color: #5ee7ff; }

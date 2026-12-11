@@ -15,12 +15,21 @@ const news = defineCollection({
   }),
 });
 
+// Sponsor link: empty = no link. "www.site.gr" or "site.gr" gets https:// added, so a short link still works.
+const siteLink = z.preprocess(
+  (v) => {
+    const t = typeof v === 'string' ? v.trim() : '';
+    return t && !/^https?:\/\//i.test(t) ? `https://${t}` : t;
+  },
+  z.union([z.string().url(), z.literal('')]),
+).default('');
+
 const sponsors = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/sponsors' }),
   schema: z.object({
     name: z.string(),
     logo: z.string(),
-    website: z.union([z.string().url(), z.literal('')]).default(''), // empty = no link
+    website: siteLink,
     tier: z.enum(['Μεγάλος χορηγός', 'Χορηγός']),
     active: z.boolean().default(true),
     order: z.number().default(100),
@@ -33,7 +42,7 @@ const banners = defineCollection({
   schema: z.object({
     name: z.string(),
     image: z.string(),
-    website: z.string().url(),
+    website: siteLink,
     position: z.enum(['Αριστερά', 'Δεξιά', 'Κεντρικό slider']),
     active: z.boolean().default(true),
     order: z.number().default(100),

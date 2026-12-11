@@ -127,10 +127,7 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
     {sponsors.length > 0 && current !== '/sponsors' && (
       <section class="sponsors-band" aria-labelledby="sponsors-title">
         <div class="wrap">
-          <div class="band-head">
-            <h2 id="sponsors-title">Οι χορηγοί μας</h2>
-            <a href="/sponsors">Όλοι οι χορηγοί ›</a>
-          </div>
+          <h2 id="sponsors-title" class="band-title">Οι χορηγοί μας</h2>
           <SponsorGrid sponsors={sponsors} />
         </div>
       </section>

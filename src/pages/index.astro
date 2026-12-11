@@ -32,8 +32,15 @@ const galleryLatest = (await getCollection('gallery', (p) => p.data.active))
   .slice(0, 6);
 const centerBanners = (await getCollection('banners', (b) => b.data.active && b.data.position === 'Κεντρικό slider'))
   .sort((a, b) => a.data.order - b.data.order);
-// Top slider: only the CMS banners ("Κεντρικό slider"), when any is active. Sponsors are in the grid at the bottom.
-const centerItems = centerBanners.map((b) => ({ name: b.data.name, image: b.data.image, website: b.data.website }));
+const sponsors = await getCollection('sponsors', (s) => s.data.active);
+// Central slider = CMS banners first, then the major sponsors' logos in their own colours (they rotate here too).
+const majorSponsors = sponsors
+  .filter((s) => s.data.tier === 'Μεγάλος χορηγός')
+  .sort((a, b) => a.data.order - b.data.order);
+const centerItems = [
+  ...centerBanners.map((b) => ({ name: b.data.name, image: b.data.image, website: b.data.website })),
+  ...majorSponsors.map((s) => ({ name: s.data.name, image: s.data.logo, website: s.data.website, logo: true })),
+];
 const nextMatch = fixtures.matches
   .filter((m) => m.date && isOurTeam(m.home) || m.date && isOurTeam(m.away))
   .filter((m) => m.date && new Date(m.date) >= new Date(now.toISOString().slice(0, 10)))[0];

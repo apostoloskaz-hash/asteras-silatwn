@@ -267,32 +267,22 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 /* ---------- Sponsors band: all sponsors in a grid, white logos on green tiles ---------- */
 .sponsors-band { background: var(--green-dark); color: var(--white); margin-top: 40px; padding: 30px 0 34px; position: relative; overflow: hidden; }
 .sponsors-band::before { content: ""; position: absolute; left: -80px; top: -120px; width: 300px; height: 300px; background: rgba(255,255,255,.04); transform: rotate(18deg); pointer-events: none; }
-.band-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.band-head h2 { color: var(--white); margin: 0; }
-.band-head h2::before { background: #b8f5c9; }
-.band-head a { color: #b8f5c9; font-weight: 700; text-decoration: none; font-size: .9rem; white-space: nowrap; }
-.sponsor-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); position: relative; }
-.sponsor-grid + .sponsor-grid { margin-top: 10px; }
-.sponsor-grid.sm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sponsor-grid .tile { background: var(--green); border-radius: 10px; display: block; position: relative; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.08); transition: background .2s, transform .2s; }
-.sponsor-grid.sm .tile { aspect-ratio: 3 / 2; }
-.sponsor-grid .tile img { position: absolute; top: 14%; left: 10%; width: 80%; height: 72%; object-fit: contain; }
-.sponsor-grid .tile.plain { background: var(--white); }
-.sponsor-grid a.tile[href]:hover { background: #22914b; transform: translateY(-2px); }
+.band-title { color: var(--white); justify-content: center; text-align: center; margin: 0 0 22px; }
+.band-title::before { background: #b8f5c9; }
+/* White logos straight on the green background, no boxes: 3 per row on phones, 6 on computers. */
+.sponsor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; align-items: center; position: relative; }
+.sponsor-grid .tile { display: block; position: relative; aspect-ratio: 3 / 2; min-width: 0; transition: opacity .2s, transform .2s; }
+.sponsor-grid .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.sponsor-grid .tile.plain { background: var(--white); border-radius: 8px; }
+.sponsor-grid .tile.plain img { inset: 8%; width: 84%; height: 84%; }
+.sponsor-grid a.tile[href]:hover { opacity: .8; transform: scale(1.04); }
 .sponsor-grid a.tile:not([href]) { cursor: default; }
-/* Odd number of big tiles on phones: the last one spans the full row, centred */
-.sponsor-grid.lg .tile:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: auto; height: calc((100vw - 42px) / 2 * 9 / 16); max-height: 150px; }
-.sponsor-grid.lg .tile:last-child:nth-child(odd) img { left: 25%; width: 50%; }
 @media (min-width: 720px) {
   .sponsors-band { padding: 40px 0 44px; }
-  .sponsor-grid, .sponsor-grid.sm { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-  .sponsor-grid.lg .tile { flex: 0 1 200px; }
-  .sponsor-grid.sm .tile { flex: 0 1 150px; }
-  .sponsor-grid.lg .tile:last-child:nth-child(odd) { aspect-ratio: 16 / 9; height: auto; max-height: none; }
-  .sponsor-grid.lg .tile:last-child:nth-child(odd) img { left: 10%; width: 80%; }
+  .sponsor-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 160px)); justify-content: center; gap: 28px 40px; }
 }
-/* Sponsors page: same grid on the light page background */
-.sponsor-page .sponsor-grid .tile { box-shadow: var(--shadow); }
+/* Sponsors page: same grid, on a green panel so the white logos show */
+.sponsor-page { background: var(--green-dark); border-radius: var(--radius); padding: 24px 18px; }
 
 /* ---------- Footer: club, links, contact; credit line at the bottom ---------- */
 .site-footer { background: #08301a; color: rgba(255,255,255,.85); padding: 30px 0 0; font-size: .92rem; }

@@ -27,9 +27,25 @@ function findLogo(html, base) {
     const src = $el.attr('src') || $el.attr('data-src') || ($el.attr('srcset') || '').split(/[\s,]+/)[0];
     const hint = [src, $el.attr('class'), $el.attr('id'), $el.attr('alt'), $el.parent().attr('class'), $el.closest('a').attr('class')].join(' ').toLowerCase();
     return { src, hint, inHeader: $el.closest('header, .header, #header, nav, .navbar, .logo, .site-logo, .custom-logo-link').length > 0 };
-  }).filter((i) => i.src && !i.src.startsWith('data:'));
+  }).filter((i) => i.src && !i.src.startsWith('data:') && !/download|app-?store|google-?play|newsletter|facebook|instagram|youtube|close|specialone|cookie/i.test(i.src));
   const pick = imgs.find((i) => i.hint.includes('logo') && i.inHeader) || imgs.find((i) => i.hint.includes('logo')) || imgs.find((i) => i.inHeader);
-  return abs(pick?.src) || abs($('meta[property="og:image"]').attr('content')) || abs($('link[rel="apple-touch-icon"]').attr('href'))
+  if (pick) return abs(pick.src);
+  // A logo drawn inline (<svg>) in the link to the home page or in an element marked "logo".
+  const home = new URL(base);
+  const holder = $('a, div, span').toArray().find((el) => {
+    const $el = $(el);
+    if (!$el.children('svg').length && !$el.find('> * > svg').length) return false;
+    const marked = /logo|brand/i.test(`${$el.attr('class') || ''} ${$el.attr('id') || ''}`);
+    let toHome = false;
+    try { const h = new URL($el.attr('href') || 'x:', base); toHome = h.host === home.host && h.pathname.split('/').filter(Boolean).length <= 1; } catch {}
+    return marked || toHome;
+  });
+  if (holder) {
+    const svg = $(holder).find('svg').first();
+    if (!svg.attr('xmlns')) svg.attr('xmlns', 'http://www.w3.org/2000/svg');
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent($.html(svg));
+  }
+  return abs($('meta[property="og:image"]').attr('content')) || abs($('link[rel="apple-touch-icon"]').attr('href'))
     || abs($('link[rel="icon"]').last().attr('href'));
 }
 
@@ -46,7 +62,7 @@ for (const file of readdirSync(SPONSORS_DIR).filter((f) => f.endsWith('.json')))
     if (type === 'text/html') {
       url = findLogo(await res.text(), res.url || logo);
       if (!url) throw new Error('no logo found in the page');
-      res = await get(url);
+      res = url.startsWith('data:') ? new Response(decodeURIComponent(url.split(',')[1]), { headers: { 'content-type': 'image/svg+xml' } }) : await get(url);
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
       type = (res.headers.get('content-type') || '').split(';')[0].trim();
     }

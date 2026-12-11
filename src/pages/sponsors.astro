@@ -18,6 +18,7 @@ const sponsors = [
     {sponsors.map((s) => (
       <a class="sponsor-card" href={s.data.website || undefined} target="_blank" rel="sponsored noopener">
         <span class="sc-logo"><img src={logoOf(s.id, s.data.logo)} alt={s.data.name} loading="lazy" /></span>
+        {s.data.stores.length > 0 && <span class="sc-stores">{s.data.stores.join(' · ')}</span>}
       </a>
     ))}
   </div>

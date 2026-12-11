@@ -13,6 +13,10 @@ export function logoOf(id: string, logo: string): string {
   const dir = path.join(PUBLIC, 'images', 'sponsors', 'remote');
   const found = existsSync(dir) ? readdirSync(dir).find((f) => path.parse(f).name === id) : undefined;
   if (found) return `/images/sponsors/remote/${found}`;
+  // Not downloaded: use an uploaded logo with the same name, if there is one.
+  const upDir = path.join(PUBLIC, 'images', 'sponsors');
+  const uploaded = readdirSync(upDir).find((f) => path.parse(f).name === id && /\.(png|jpe?g|webp|svg|gif)$/i.test(f));
+  if (uploaded) return `/images/sponsors/${uploaded}`;
   // A home page address whose logo could not be fetched: show the placeholder instead of a broken image.
   return /\.(png|jpe?g|webp|svg|gif|avif)(\?.*)?$/i.test(logo) ? logo : '/images/sponsor-placeholder.svg';
 }

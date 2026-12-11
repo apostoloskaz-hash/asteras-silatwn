@@ -6,7 +6,7 @@ import Sponsors from '../components/Sponsors.astro';
 const sponsors = await getCollection('sponsors', (s) => s.data.active);
 const tiers = ['Μεγάλος χορηγός', 'Χορηγός'] as const;
 ---
-<Layout title="Χορηγοί">
+<Layout title="Χορηγοί" description="Οι χορηγοί και οι υποστηρικτές του Αστέρα Νέων Σιλάτων. Ευχαριστούμε!">
   <h1>Οι χορηγοί μας</h1>
   {tiers.map((t) => (
     <section class="card">

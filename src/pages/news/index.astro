@@ -6,7 +6,7 @@ const news = (await getCollection('news', (n) => !n.data.draft)).sort(
   (a, b) => a.data.date.getTime() - b.data.date.getTime(),
 );
 ---
-<Layout title="Νέα">
+<Layout title="Νέα" description="Τα τελευταία νέα και οι ανακοινώσεις του Αστέρα Νέων Σιλάτων Χαλκιδικής.">
   <h1>Νέα</h1>
   {news.map((n) => (
     <a class="card" href={`/news/${n.id}`} style="display:block;text-decoration:none;color:inherit">

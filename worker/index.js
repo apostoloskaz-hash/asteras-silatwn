@@ -75,9 +75,34 @@ async function handleContact(request, env) {
   return done(true);
 }
 
+// One address for Google: everything moves permanently (301) to https://silatafc.gr.
+// (http -> https is done by Cloudflare's "Always Use HTTPS" setting on the zone, turned on 11 Dec 2026.)
+// www.silatafc.gr and the old asteras-silatwn.<account>.workers.dev address redirect here.
+// Preview links (<version>-asteras-silatwn....workers.dev) keep working but tell Google not to index them.
+const MAIN_HOST = 'silatafc.gr';
+const REDIRECT_HOSTS = new Set(['www.silatafc.gr']);
+
+function canonicalRedirect(url) {
+  const host = url.hostname;
+  const isOldWorkersDev = host.endsWith('.workers.dev') && host.split('.')[0] === 'asteras-silatwn';
+  if (REDIRECT_HOSTS.has(host) || isOldWorkersDev) {
+    return Response.redirect(`https://${MAIN_HOST}${url.pathname}${url.search}`, 301);
+  }
+  return null;
+}
+
+function noindex(response) {
+  const r = new Response(response.body, response);
+  r.headers.set('X-Robots-Tag', 'noindex');
+  return r;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const redirect = canonicalRedirect(url);
+    if (redirect) return redirect;
+    if (url.hostname.endsWith('.workers.dev')) return noindex(await env.ASSETS.fetch(request));
     if (url.pathname === '/api/contact') {
       if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
       return handleContact(request, env);

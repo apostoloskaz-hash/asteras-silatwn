@@ -1,0 +1,6 @@
+# silatafc.gr: όλες οι σελίδες είναι ανοιχτές στις μηχανές αναζήτησης, εκτός από τη διαχείριση.
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://silatafc.gr/sitemap-index.xml

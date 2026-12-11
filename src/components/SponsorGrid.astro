@@ -1,0 +1,37 @@
+---
+// Sponsors in a grid, all in the club's colours: white logos on green tiles. No slider.
+// Major sponsors ("Μεγάλος χορηγός") get bigger tiles in the first rows, the rest smaller tiles below.
+// The white logos are made before each build by scripts/make-sponsor-mono.mjs. If a white copy
+// is missing (e.g. a logo that could not be read), the original logo is shown on a white tile.
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+interface Sponsor { data: { name: string; logo: string; website: string; tier: string; order: number } }
+interface Props { sponsors: Sponsor[]; }
+const { sponsors } = Astro.props;
+const sorted = [...sponsors].sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
+const major = sorted.filter((s) => s.data.tier === 'Μεγάλος χορηγός');
+const others = sorted.filter((s) => s.data.tier !== 'Μεγάλος χορηγός');
+/** Path of the white copy of a logo, or null when there is none. */
+function monoOf(logo: string): string | null {
+  const m = logo.match(/^\/images\/sponsors\/([^/]+)\.[a-z]+$/i);
+  if (!m) return null;
+  const rel = `/images/sponsors/mono/${m[1]}.png`;
+  return existsSync(path.join(process.cwd(), 'public', rel)) ? rel : null;
+}
+const groups = [
+  { list: major, size: 'lg' },
+  { list: others, size: 'sm' },
+].filter((g) => g.list.length);
+---
+{groups.map((g) => (
+  <div class={`sponsor-grid ${g.size}`}>
+    {g.list.map((s) => {
+      const mono = monoOf(s.data.logo);
+      return (
+        <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} class={mono ? 'tile' : 'tile plain'}>
+          <img src={mono ?? s.data.logo} alt={s.data.name} loading="lazy" />
+        </a>
+      );
+    })}
+  </div>
+))}

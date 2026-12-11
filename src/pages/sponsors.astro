@@ -15,9 +15,8 @@ const sponsors = [
   <p class="muted">Ευχαριστούμε όλους όσους στηρίζουν τον Αστέρα.</p>
   <div class="sponsor-cards">
     {sponsors.map((s) => (
-      <a class="sponsor-card" id={s.id} href={s.data.website || undefined} target="_blank" rel="sponsored noopener">
+      <a class="sponsor-card" href={s.data.website || undefined} target="_blank" rel="sponsored noopener">
         <span class="sc-logo"><img src={s.data.logo} alt={s.data.name} loading="lazy" /></span>
-        {s.data.website && <span class="sc-link">Επισκεφθείτε το site ›</span>}
       </a>
     ))}
   </div>

@@ -1,7 +1,7 @@
 ---
 // Sponsors in a grid, all in the club's colours: white logos on green tiles. No slider.
-// One grid, all sponsors the same size (major sponsors first). Every logo is a link, set automatically:
-// the sponsor's site from /admin (new tab), or, while it has none, the sponsor's card on the sponsors page.
+// One grid, all sponsors the same size (major sponsors first). A logo links to the sponsor's site
+// (new tab) automatically when the site is filled in /admin; without a site it is just a picture.
 // The white logos are made before each build by scripts/make-sponsor-mono.mjs. If a white copy
 // is missing (e.g. a logo that could not be read), the original logo is shown on a white tile.
 import { existsSync } from 'node:fs';
@@ -26,7 +26,7 @@ function monoOf(logo: string): string | null {
   {ordered.map((s) => {
     const mono = monoOf(s.data.logo);
     return (
-      <a href={s.data.website || `/sponsors#${s.id}`} target={s.data.website ? '_blank' : undefined} rel={s.data.website ? 'sponsored noopener' : undefined} aria-label={s.data.name} title={s.data.name} class={mono ? 'tile' : 'tile plain'}>
+      <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} title={s.data.name} class={mono ? 'tile' : 'tile plain'}>
         <img src={mono ?? s.data.logo} alt={s.data.name} loading="lazy" />
       </a>
     );

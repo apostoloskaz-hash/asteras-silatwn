@@ -288,7 +288,6 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .sponsor-card:not([href]) { cursor: default; }
 .sc-logo { width: 100%; flex: 1; aspect-ratio: 16 / 9; display: grid; place-items: center; }
 .sc-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.sc-link { font-weight: 700; color: var(--green); font-size: .9rem; }
 
 /* ---------- Footer: club, links, contact; credit line at the bottom ---------- */
 .site-footer { background: #08301a; color: rgba(255,255,255,.85); padding: 30px 0 0; font-size: .92rem; }
@@ -322,7 +321,3 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
   .brand { min-width: 0; flex: 1; gap: 10px; }
   .brand-name { display: block; font-family: var(--font-head); font-weight: 900; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; color: var(--white); font-size: clamp(.78rem, 4.3vw, 1.2rem); line-height: 1; margin-right: 8px; }
 }
-
-/* Sponsor card reached from a logo at the bottom: room for the sticky header, short highlight */
-.sponsor-card { scroll-margin-top: 110px; }
-.sponsor-card:target { outline: 3px solid var(--green); outline-offset: 2px; }

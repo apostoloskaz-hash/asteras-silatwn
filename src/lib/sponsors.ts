@@ -29,3 +29,15 @@ export function monoOf(id: string, logo: string): string | null {
   const rel = `/images/sponsors/mono/${m[1]}.png`;
   return existsSync(path.join(PUBLIC, rel)) ? rel : null;
 }
+
+/** Width ÷ height of a logo served from public/ (1.5 when unknown). Wide logos get a double tile. */
+export async function aspectOf(src: string): Promise<number> {
+  if (!src.startsWith('/')) return 1.5;
+  try {
+    const sharp = (await import('sharp')).default;
+    const { width, height } = await sharp(path.join(PUBLIC, src)).metadata();
+    return width && height ? width / height : 1.5;
+  } catch {
+    return 1.5;
+  }
+}

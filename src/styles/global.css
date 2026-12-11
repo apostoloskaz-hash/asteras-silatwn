@@ -215,3 +215,18 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
   .match-list .ml-date { grid-column: 1 / -1; }
   .match-list .ml-teams { white-space: normal; }
 }
+
+/* Contact page: info card + form side by side on wide screens */
+.contact-grid { display: grid; gap: 18px; align-items: start; }
+.contact-grid > .card { margin-bottom: 0; }
+@media (min-width: 860px) { .contact-grid { grid-template-columns: 1fr 1fr; } }
+.contact-form { display: grid; gap: 12px; }
+.contact-form label { display: grid; gap: 4px; font-weight: 600; font-size: .95rem; }
+.contact-form input, .contact-form textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); width: 100%; }
+.contact-form input:focus, .contact-form textarea:focus { outline: 2px solid var(--green); border-color: var(--green); }
+.contact-form button { border: 0; cursor: pointer; justify-self: start; font-size: 1rem; }
+.contact-form button:disabled { opacity: .6; cursor: wait; }
+.contact-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-status { margin: 0; font-weight: 600; }
+.form-status.ok { color: var(--green); }
+.form-status.err { color: #b3261e; }

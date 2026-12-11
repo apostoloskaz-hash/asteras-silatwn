@@ -65,9 +65,22 @@
 
 ## Ε. Στατιστικά επισκεπτών (μόνο για τους διαχειριστές)
 
-**Ε1.** Στο Cloudflare: **Analytics & Logs** → **Web Analytics** → **Add a site**.
-**Ε2.** Διάλεξε το `asteras-silatwn.pages.dev` (ή το domain σου όταν μπει). Για Pages, το Cloudflare μπορεί να το ενεργοποιήσει αυτόματα.
-**Ε3.** Τα στατιστικά βλέπονται μόνο όταν είσαι συνδεδεμένος στο Cloudflare. Για να δώσεις πρόσβαση σε άλλο μέλος: **Manage account** → **Members** → **Invite**, με ρόλο *Analytics* ή *Read*.
+Το Cloudflare Web Analytics είναι ήδη ενεργό για το silatafc.gr (δωρεάν, χωρίς cookies, δεν χρειάζεται banner).
+
+**Ε1. Μία φορά:** στο Cloudflare: **Analytics & Logs** → **Web Analytics** → στο `silatafc.gr` πάτα **Manage site** και διάλεξε **Enable** (όχι το «Enable, excluding visitor data in the EU»). Αλλιώς δεν μετριούνται οι επισκέπτες από Ελλάδα και Ευρώπη.
+**Ε2. Για να δεις νούμερα:** **Analytics & Logs** → **Web Analytics** → `silatafc.gr`. Βλέπεις επισκέψεις (Visits), προβολές σελίδων (Page views), ποιες σελίδες, από ποια χώρα, κινητό ή υπολογιστή. Πάνω δεξιά αλλάζεις περίοδο (24 ώρες, 7 μέρες, 30 μέρες).
+**Ε3. Από κινητό:** ανοίγεις το dash.cloudflare.com στον browser του κινητού και κάνεις τα ίδια. Βάλε το σε σελιδοδείκτη ή «Προσθήκη στην αρχική οθόνη».
+**Ε4.** Για να δώσεις πρόσβαση σε άλλο μέλος: **Manage account** → **Members** → **Invite**, με ρόλο *Analytics* ή *Read*.
+
+## Ε2. Φόρμα επικοινωνίας (σελίδα Επικοινωνία)
+
+Η φόρμα στέλνει τα μηνύματα στο **asterasneonsilaton@gmail.com** από τον αποστολέα «silatafc.gr» (noreply@silatafc.gr), με θέμα «Μήνυμα από silatafc.gr: <όνομα>». Με «Απάντηση» στο Gmail απαντάς κατευθείαν στον επισκέπτη. Ο κώδικας είναι στο `worker/index.js`, η προστασία από spam είναι κρυφό πεδίο-παγίδα και έλεγχος χρόνου.
+
+**Μία φορά στο Cloudflare:**
+1. **silatafc.gr** → **Email** → **Email Routing** → **Get started / Enable**. Πάτα **Add records and enable** για να μπουν αυτόματα οι εγγραφές DNS.
+2. **Destination addresses** → **Add destination address** → `asterasneonsilaton@gmail.com`.
+3. Άνοιξε το Gmail του συλλόγου και πάτα το link επιβεβαίωσης από το Cloudflare.
+4. Στείλε ένα δοκιμαστικό μήνυμα από τη σελίδα Επικοινωνία. Αν δεν έρθει, κοίτα και στα Ανεπιθύμητα (Spam) και σημείωσέ το «Όχι ανεπιθύμητο».
 
 ## ΣΤ. Domain (όταν το αγοράσεις)
 

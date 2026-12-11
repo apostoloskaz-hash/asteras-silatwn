@@ -204,6 +204,11 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
   white-space: pre-line;
 }
 .fb-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+/* Two columns: the Facebook text fills the space left beside the latest news, whole lines only
+   (the line count is set by the small script in index.astro). Phones keep 5 lines. */
+@media (min-width: 800px) {
+  .equal-row .fb-caption.fill { flex: 1 1 0; min-height: 3em; -webkit-line-clamp: var(--fb-lines, 5); }
+}
 /* Phones: date on its own small line, team names may wrap, so nothing is cut. */
 @media (max-width: 600px) {
   .match-list li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }

@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/sync-sponsor-logos.mjs",
+    "prebuild": "node scripts/sync-sponsor-logos.mjs && node scripts/make-sponsor-mono.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "scrape": "node scripts/scrape-eps.mjs"

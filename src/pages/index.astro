@@ -1,12 +1,12 @@
 ---
-// Home page: next match, matches (results + upcoming) beside the standings, Facebook beside the latest news, gallery, sponsors.
+// Home page: next match, matches (results + upcoming) beside the standings, Facebook beside the latest news, gallery.
+// The sponsors grid is in the layout, above the footer, on every page.
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { standings, results, fixtures, formatGreekDate } from '../lib/data';
 import { isOurTeam, teamClass, displayTeam } from '../lib/team';
 import club from '../data/club.json';
 import fbLatestData from '../data/facebook-latest.json';
-import SponsorSlider from '../components/SponsorSlider.astro';
 import BannerSlider from '../components/BannerSlider.astro';
 import Gallery from '../components/Gallery.astro';
 
@@ -27,20 +27,13 @@ function matchDay(date: string): string {
 const now = new Date();
 const latestNews = (await getCollection('news', (n) => !n.data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0];
-const sponsors = await getCollection('sponsors', (s) => s.data.active);
 const galleryLatest = (await getCollection('gallery', (p) => p.data.active))
   .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.order - b.data.order)
   .slice(0, 6);
 const centerBanners = (await getCollection('banners', (b) => b.data.active && b.data.position === 'Κεντρικό slider'))
   .sort((a, b) => a.data.order - b.data.order);
-// Central slider = CMS banners first, then the major sponsors' logos (they rotate here too).
-const majorSponsors = sponsors
-  .filter((s) => s.data.tier === 'Μεγάλος χορηγός')
-  .sort((a, b) => a.data.order - b.data.order);
-const centerItems = [
-  ...centerBanners.map((b) => ({ name: b.data.name, image: b.data.image, website: b.data.website })),
-  ...majorSponsors.map((s) => ({ name: s.data.name, image: s.data.logo, website: s.data.website, logo: true })),
-];
+// Top slider: only the CMS banners ("Κεντρικό slider"), when any is active. Sponsors are in the grid at the bottom.
+const centerItems = centerBanners.map((b) => ({ name: b.data.name, image: b.data.image, website: b.data.website }));
 const nextMatch = fixtures.matches
   .filter((m) => m.date && isOurTeam(m.home) || m.date && isOurTeam(m.away))
   .filter((m) => m.date && new Date(m.date) >= new Date(now.toISOString().slice(0, 10)))[0];
@@ -235,9 +228,4 @@ const fbLatest = fbLatestData;
     <p><a class="more" href="/gallery">Όλες οι φωτογραφίες →</a></p>
   </section>
 
-  <section class="card">
-    <h2>Χορηγοί</h2>
-    <SponsorSlider sponsors={sponsors} />
-    <p><a href="/sponsors">Όλοι οι χορηγοί →</a></p>
-  </section>
 </Layout>

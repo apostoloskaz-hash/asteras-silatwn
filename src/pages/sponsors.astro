@@ -1,19 +1,14 @@
 ---
-// All active sponsors grouped by tier.
+// All active sponsors: major sponsors in big tiles, the rest smaller (same grid as above the footer).
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import Sponsors from '../components/Sponsors.astro';
+import SponsorGrid from '../components/SponsorGrid.astro';
 const sponsors = await getCollection('sponsors', (s) => s.data.active);
-const tiers = ['Μεγάλος χορηγός', 'Χορηγός'] as const;
 ---
 <Layout title="Χορηγοί" description="Οι χορηγοί και οι υποστηρικτές του Αστέρα Νέων Σιλάτων. Ευχαριστούμε!">
   <h1>Οι χορηγοί μας</h1>
-  {tiers.map((t) => (
-    <section class="card">
-      <h2>{t}</h2>
-      <div class="footer-sponsors" style="justify-content:flex-start">
-        <Sponsors sponsors={sponsors} tier={t} />
-      </div>
-    </section>
-  ))}
+  <p class="muted">Ευχαριστούμε όλους όσους στηρίζουν τον Αστέρα.</p>
+  <section class="sponsor-page">
+    <SponsorGrid sponsors={sponsors} />
+  </section>
 </Layout>

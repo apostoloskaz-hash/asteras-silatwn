@@ -1,11 +1,11 @@
 ---
-// Home page: next match, last result, mini standings, news, Instagram, sponsors.
+// Home page: next match, last result, mini standings, news, Facebook, sponsors.
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { standings, results, fixtures, formatGreekDate } from '../lib/data';
 import { isOurTeam, teamClass, displayTeam } from '../lib/team';
 import club from '../data/club.json';
-import igLatestData from '../data/instagram-latest.json';
+import fbLatestData from '../data/facebook-latest.json';
 import SponsorSlider from '../components/SponsorSlider.astro';
 import BannerSlider from '../components/BannerSlider.astro';
 import Gallery from '../components/Gallery.astro';
@@ -52,7 +52,7 @@ const lastMatch = results.matches
   .at(-1);
 const miniTable = standings.rows.slice(0, 5);
 const ours = standings.rows.find((r) => isOurTeam(r.team));
-const igLatest = igLatestData;
+const fbLatest = fbLatestData;
 ---
 <Layout title="Αρχική">
   <!-- Center advertising slider (banners from the CMS) -->
@@ -97,14 +97,15 @@ const igLatest = igLatestData;
       <p><a class="more" href="/results">Όλα τα αποτελέσματα →</a></p>
     </div>
     <div class="card">
-      <h2>Instagram</h2>
-      {igLatest.image && (
-        <a href={igLatest.postUrl || club.instagramUrl} target="_blank" rel="noopener">
-          <img src={igLatest.image} alt="Τελευταία ανάρτηση Instagram" loading="lazy" />
+      <h2>Facebook</h2>
+      {fbLatest.image && (
+        <a href={fbLatest.postUrl || club.facebookUrl} target="_blank" rel="noopener">
+          <img src={fbLatest.image} alt="Τελευταία ανάρτηση Facebook" loading="lazy" />
         </a>
       )}
-      {igLatest.caption && <p>{igLatest.caption}</p>}
-      <p><a class="more" href={club.instagramUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Instagram →</a></p>
+      {fbLatest.caption && <p class="fb-caption">{fbLatest.caption}</p>}
+      {fbLatest.postUrl && <p><a class="more" href={fbLatest.postUrl} target="_blank" rel="noopener">Δείτε την ανάρτηση →</a></p>}
+      <p><a class="more" href={club.facebookUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Facebook →</a></p>
     </div>
   </section>
 

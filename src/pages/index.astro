@@ -183,6 +183,20 @@ const fbLatest = fbLatestData;
       };
       tick(); box.hidden = false; setInterval(tick, 1000);
     }
+
+    // Facebook text beside the latest news: show as many whole lines as fit, so both cards end level.
+    const cap = document.getElementById('fb-caption');
+    if (cap) {
+      const fit = () => {
+        cap.style.removeProperty('--fb-lines');
+        if (!window.matchMedia('(min-width: 800px)').matches) return;
+        const line = parseFloat(getComputedStyle(cap).lineHeight) || 24;
+        cap.style.setProperty('--fb-lines', String(Math.max(2, Math.floor(cap.clientHeight / line))));
+      };
+      const ro = new ResizeObserver(fit);
+      ro.observe(cap.parentElement);
+      window.addEventListener('load', fit);
+    }
   </script>
 
   <!-- Facebook post beside the latest club news. Same height. -->
@@ -194,7 +208,7 @@ const fbLatest = fbLatestData;
           <img class="post-img" src={fbLatest.image} alt="Τελευταία ανάρτηση Facebook" loading="lazy" />
         </a>
       )}
-      {fbLatest.caption && <p class="fb-caption">{fbLatest.caption}</p>}
+      {fbLatest.caption && <p class="fb-caption fill" id="fb-caption">{fbLatest.caption}</p>}
       <p class="card-foot fb-links">
         {fbLatest.postUrl && <a class="more" href={fbLatest.postUrl} target="_blank" rel="noopener">Δείτε την ανάρτηση →</a>}
         <a class="more" href={club.facebookUrl} target="_blank" rel="noopener">Ακολουθήστε μας στο Facebook →</a>

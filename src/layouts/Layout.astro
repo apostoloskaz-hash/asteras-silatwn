@@ -82,7 +82,7 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/" aria-label="Αστέρας Νέων Σιλάτων, αρχική"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /></a>
+        <a class="brand" href="/" aria-label="Αστέρας Νέων Σιλάτων, αρχική"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /><span class="brand-name" aria-hidden="true">Αστέρας Νέων Σιλάτων</span></a>
         <nav class="nav" id="nav" aria-label="Κύριο μενού">
           {navItems.map(([href, label]) => <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>)}
         </nav>

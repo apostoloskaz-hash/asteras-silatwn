@@ -309,3 +309,10 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
   .footer-cols { grid-template-columns: 1.3fr 1fr 1.2fr; }
   .footer-cols > div:nth-child(2) .f-links { grid-template-columns: 1fr 1fr; column-gap: 18px; }
 }
+
+/* Club name beside the crest: phones only, one line. */
+.brand-name { display: none; }
+@media (max-width: 880px) {
+  .brand { min-width: 0; flex: 1; gap: 10px; }
+  .brand-name { display: block; font-family: var(--font-head); font-weight: 900; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; color: var(--white); font-size: clamp(.78rem, 4.3vw, 1.2rem); line-height: 1; margin-right: 8px; }
+}

@@ -2,9 +2,18 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "asteras-silatwn",
   "compatibility_date": "2026-01-01",
+  // Small script that only handles the contact form (POST /api/contact). Everything else is the static site.
+  "main": "./worker/index.js",
   "previews": {},
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Only /api/* reaches the script first; all pages are served straight from ./dist.
+    "run_worker_first": ["/api/*"]
+  },
+  // Contact form emails: may only go to the club's address (Cloudflare Email Routing).
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "asterasneonsilaton@gmail.com" }
+  ]
 }

@@ -1,14 +1,26 @@
 ---
-// All active sponsors: major sponsors in big tiles, the rest smaller (same grid as above the footer).
+// All active sponsors with their own, full-colour logos, each in its own card (major sponsors first).
+// Each card opens the sponsor's site in a new tab, when the site is filled in /admin.
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import SponsorGrid from '../components/SponsorGrid.astro';
-const sponsors = await getCollection('sponsors', (s) => s.data.active);
+import { logoOf, aspectOf } from '../lib/sponsors';
+const all = (await getCollection('sponsors', (s) => s.data.active))
+  .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
+const sponsors = [
+  ...all.filter((s) => s.data.tier === 'Μεγάλος χορηγός'),
+  ...all.filter((s) => s.data.tier !== 'Μεγάλος χορηγός'),
+];
+const wide = Object.fromEntries(await Promise.all(sponsors.map(async (s) => [s.id, (await aspectOf(logoOf(s.id, s.data.logo))) >= 3.5])));
 ---
 <Layout title="Χορηγοί" description="Οι χορηγοί και οι υποστηρικτές του Αστέρα Νέων Σιλάτων. Ευχαριστούμε!">
   <h1>Οι χορηγοί μας</h1>
   <p class="muted">Ευχαριστούμε όλους όσους στηρίζουν τον Αστέρα.</p>
-  <section class="sponsor-page">
-    <SponsorGrid sponsors={sponsors} />
-  </section>
+  <div class="sponsor-cards">
+    {sponsors.map((s) => (
+      <a class={wide[s.id] ? 'sponsor-card wide' : 'sponsor-card'} href={s.data.website || undefined} target="_blank" rel="sponsored noopener">
+        <span class="sc-logo"><img src={logoOf(s.id, s.data.logo)} alt={s.data.name} loading="lazy" /></span>
+        {s.data.stores.length > 0 && <span class="sc-stores">{s.data.stores.join(' · ')}</span>}
+      </a>
+    ))}
+  </div>
 </Layout>

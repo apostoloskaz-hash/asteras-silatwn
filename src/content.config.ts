@@ -33,6 +33,8 @@ const sponsors = defineCollection({
     tier: z.enum(['Μεγάλος χορηγός', 'Χορηγός']),
     active: z.boolean().default(true),
     order: z.number().default(100),
+    // Optional: the sponsor's shops, shown under the logo on the sponsors page.
+    stores: z.array(z.string()).default([]),
   }),
 });
 

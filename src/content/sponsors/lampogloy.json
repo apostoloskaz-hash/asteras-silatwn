@@ -1,8 +1,8 @@
 {
   "name": "lampogloy",
   "logo": "/images/sponsors/lampogloy.jpeg",
-  "website": "",
-  "tier": "Μεγάλος χορηγός",
+  "website": "https://www.lampoglou.gr",
+  "tier": "Χορηγός",
   "active": true,
   "order": 100
 }

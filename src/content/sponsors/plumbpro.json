@@ -1,8 +1,8 @@
 {
   "name": "Plumb Pro",
   "logo": "/images/sponsors/plumbpro.png",
-  "website": "",
-  "tier": "Μεγάλος χορηγός",
+  "website": "https://www.google.com/search?q=plumbpro&rlz=1CDGOYI_enGR881GR881&oq=plumbpro&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTILCAEQABgKGAsYgAQyCwgCEAAYChgLGIAEMgsIAxAAGAoYCxiABDILCAQQABgKGAsYgAQyCwgFEAAYChgLGIAEMgsIBhAuGAoYCxiABDIRCAcQLhgKGAsYrwEYxwEYgAQyCwgIEAAYChgLGIAEMgsICRAAGAoYCxiABNIBCDM4ODJqMGo0qAITsAIB4gMEGAEgXw&hl=el&sourceid=chrome-mobile&source=chrome.ob&ie=UTF-8#sv=CCYSMAoHCgN1ZG0SABoUdnNzLXB2LS9nLzExbTYwMXNtZnkqDwoNL2cvMTFtNjAxc21meRgKIKX8yK8G",
+  "tier": "Χορηγός",
   "active": true,
   "order": 100
 }

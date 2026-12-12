@@ -52,7 +52,7 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current ==
 // Sponsors band above the footer, on every page (like the big club sites).
 const sponsors = await getCollection('sponsors', (x) => x.data.active);
 // Site credit in the footer: the Kazaworks wordmark links to this page.
-const KAZAWORKS_URL = 'https://kazaworks.gr';
+const KAZAWORKS_URL = 'https://claude.ai/artifact/XcDazLJR6W1AziN4KfvFMe';
 ---
 <!doctype html>
 <html lang="el">
@@ -72,8 +72,11 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
     <meta name="twitter:card" content="summary_large_image" />
     {isHome && <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />}
     {isHome && <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />}
-    <link rel="apple-touch-icon" href="/images/logo.png" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Tab and home-screen icon: the club crest -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/favicon-192.png" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&text=KAZAWORKS&display=swap" />
     <!-- Cloudflare Web Analytics (visitor stats, no cookies). Added by hand so visitors from Greece/EU are
          counted too: the automatic setup on this account skips EU visitors. -->
@@ -82,7 +85,7 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/" aria-label="Αστέρας Νέων Σιλάτων, αρχική"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /></a>
+        <a class="brand" href="/" aria-label="Αστέρας Νέων Σιλάτων, αρχική"><img class="logo" src={club.logo} alt="Λογότυπο Αστέρας Νέων Σιλάτων" width="84" height="84" /><span class="brand-name" aria-hidden="true">Αστέρας Νέων Σιλάτων</span></a>
         <nav class="nav" id="nav" aria-label="Κύριο μενού">
           {navItems.map(([href, label]) => <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>)}
         </nav>
@@ -127,10 +130,7 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
     {sponsors.length > 0 && current !== '/sponsors' && (
       <section class="sponsors-band" aria-labelledby="sponsors-title">
         <div class="wrap">
-          <div class="band-head">
-            <h2 id="sponsors-title">Οι χορηγοί μας</h2>
-            <a href="/sponsors">Όλοι οι χορηγοί ›</a>
-          </div>
+          <h2 id="sponsors-title" class="band-title">Οι χορηγοί μας</h2>
           <SponsorGrid sponsors={sponsors} />
         </div>
       </section>
@@ -141,7 +141,7 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
           <img class="footer-logo" src={club.logo} alt="" width="64" height="64" loading="lazy" />
           <div>
             <p class="f-name">{club.name}</p>
-            <p class="f-sub">Από το {club.founded} · {club.league.split(',')[0]}</p>
+            <p class="f-sub">Ίδρυση {club.founded}</p>
           </div>
         </div>
         <div>

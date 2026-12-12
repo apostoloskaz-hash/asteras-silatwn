@@ -1,6 +1,6 @@
 ---
 // Sponsors in a grid, all in the club's colours: white logos on green tiles. No slider.
-// One grid, all sponsors the same size (major sponsors first). A logo links to the sponsor's site
+// Major sponsors on top, big; then one grid, all other sponsors the same size. A logo links to the sponsor's site
 // (new tab) automatically when the site is filled in /admin; without a site it is just a picture.
 // The white logos are made before each build by scripts/make-sponsor-mono.mjs. If a white copy
 // is missing (e.g. a logo that could not be read), the original logo is shown on a white tile.
@@ -9,19 +9,35 @@ interface Sponsor { id: string; data: { name: string; logo: string; website: str
 interface Props { sponsors: Sponsor[]; }
 const { sponsors } = Astro.props;
 const sorted = [...sponsors].sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
-const ordered = [
-  ...sorted.filter((s) => s.data.tier === 'Μεγάλος χορηγός'),
-  ...sorted.filter((s) => s.data.tier !== 'Μεγάλος χορηγός'),
-];
-const items = ordered.map((s) => {
+const toItem = (s: Sponsor) => {
   const mono = monoOf(s.id, s.data.logo);
   return { s, mono, src: mono ?? logoOf(s.id, s.data.logo) };
-});
+};
+// Major sponsors ("Μεγάλος χορηγός") on top, big, with their own label; the rest below, all the same size.
+const major = sorted.filter((s) => s.data.tier === 'Μεγάλος χορηγός').map(toItem);
+const others = sorted.filter((s) => s.data.tier !== 'Μεγάλος χορηγός').map(toItem);
 ---
-<div class="sponsor-grid">
-  {items.map(({ s, mono, src }) => (
-    <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} title={s.data.name} class={mono ? 'tile' : 'tile plain'}>
-      <img src={src} alt={s.data.name} loading="lazy" />
-    </a>
-  ))}
-</div>
+{major.length > 0 && (
+  <>
+    <p class="tier-label">{major.length > 1 ? 'Μεγάλοι χορηγοί' : 'Μεγάλος χορηγός'}</p>
+    <div class="sponsor-major">
+      {major.map(({ s, mono, src }) => (
+        <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} title={s.data.name} class={mono ? 'tile' : 'tile plain'}>
+          <img src={src} alt={s.data.name} loading="lazy" />
+        </a>
+      ))}
+    </div>
+  </>
+)}
+{others.length > 0 && (
+  <>
+    {major.length > 0 && <p class="tier-label">Χορηγοί</p>}
+    <div class="sponsor-grid">
+      {others.map(({ s, mono, src }) => (
+        <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} title={s.data.name} class={mono ? 'tile' : 'tile plain'}>
+          <img src={src} alt={s.data.name} loading="lazy" />
+        </a>
+      ))}
+    </div>
+  </>
+)}

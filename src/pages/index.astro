@@ -71,7 +71,12 @@ function shortDate(date: string | null): string {
   if (!date) return 'Θα οριστεί';
   return new Date(date + 'T12:00:00Z').toLocaleDateString('el-GR', { timeZone: 'Europe/Athens', day: 'numeric', month: 'short' });
 }
-const fbLatest = fbLatestData;
+// Links like facebook.com/<PAGEID>_<POSTID> fail in the phone app ("not available"),
+// so turn them into facebook.com/<PAGEID>/posts/<POSTID>, which opens on web and in the app.
+const fbLatest = {
+  ...fbLatestData,
+  postUrl: (fbLatestData.postUrl ?? '').replace(/facebook\.com\/(\d+)_(\d+)\/?$/, 'facebook.com/$1/posts/$2'),
+};
 ---
 <Layout fullTitle title="Αστέρας Νέων Σιλάτων | Ποδοσφαιρικός σύλλογος Νέων Σιλάτων Χαλκιδικής">
   <!-- Center advertising slider (banners from the CMS) -->

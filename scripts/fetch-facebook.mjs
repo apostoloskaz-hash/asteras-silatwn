@@ -65,8 +65,12 @@ async function main() {
   const imageUrl = post.full_picture ?? null;
   const postDate = (post.created_time ?? '').slice(0, 10);
   // permalink_url points to a wrong profile id on "new Pages experience" pages, so the link
-  // does not open the post. facebook.com/<PAGEID_POSTID> opens the post on web and in the app.
-  const postUrl = post.id ? `https://www.facebook.com/${post.id}` : (post.permalink_url ?? '');
+  // does not open the post. facebook.com/<PAGEID_POSTID> works on computers but the phone app says
+  // "not available", so use facebook.com/<PAGEID>/posts/<POSTID>, which opens on web and in the app.
+  const [pageId, postId] = String(post.id ?? '').split('_');
+  const postUrl = pageId && postId
+    ? `https://www.facebook.com/${pageId}/posts/${postId}`
+    : (post.permalink_url ?? '');
 
   // A post entered by hand in /admin with a newer date wins until Facebook has something newer.
   const currentDate = String(current.date ?? '').slice(0, 10);

@@ -1,7 +1,8 @@
 // Where a sponsor's logo is served from, and its white copy for the sponsors grid.
 // Logos uploaded in /admin live in /images/sponsors/<name>.<ext>. A logo given as a web address is
 // downloaded before the build into /images/sponsors/remote/<slug>.<ext> (scripts/fetch-sponsor-logos.mjs).
-// White copies are made by scripts/make-sponsor-mono.mjs into /images/sponsors/mono/.
+// White copies are made by scripts/make-sponsor-mono.mjs into /images/sponsors/mono/; a hand-made
+// one in /images/sponsors/white/ is used instead when the automatic one looks poor (photo of a banner etc.).
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -23,6 +24,9 @@ export function logoOf(id: string, logo: string): string {
 
 /** The white copy of the logo, or null when there is none. */
 export function monoOf(id: string, logo: string): string | null {
+  // A hand-made white logo (public/images/sponsors/white/<slug>.png) wins over the automatic one.
+  const custom = `/images/sponsors/white/${id}.png`;
+  if (existsSync(path.join(PUBLIC, custom))) return custom;
   const local = logoOf(id, logo);
   const m = local.match(/^\/images\/sponsors\/(?:remote\/)?([^/]+)\.[a-z]+$/i);
   if (!m) return null;

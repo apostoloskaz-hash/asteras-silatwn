@@ -277,9 +277,6 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .sponsor-grid .tile.plain img { inset: 8%; width: 84%; height: 84%; }
 .sponsor-grid a.tile[href]:hover { opacity: .8; transform: scale(1.04); }
 .sponsor-grid a.tile:not([href]) { cursor: default; }
-/* Very wide logos: a tile two columns wide */
-.sponsor-grid { grid-auto-flow: dense; }
-.sponsor-grid .tile.wide { grid-column: span 2; aspect-ratio: 3 / 1; }
 /* Sponsors page: a wide logo fills its card (the logo area is less tall) */
 .sponsor-card.wide .sc-logo { aspect-ratio: 3 / 1; }
 @media (min-width: 600px) { .sponsor-cards { grid-auto-flow: dense; } .sponsor-card.wide { grid-column: span 2; } }

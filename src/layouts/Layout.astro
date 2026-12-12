@@ -52,7 +52,7 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current ==
 // Sponsors band above the footer, on every page (like the big club sites).
 const sponsors = await getCollection('sponsors', (x) => x.data.active);
 // Site credit in the footer: the Kazaworks wordmark links to this page.
-const KAZAWORKS_URL = 'https://kazaworks.gr';
+const KAZAWORKS_URL = 'https://claude.ai/artifact/XcDazLJR6W1AziN4KfvFMe';
 ---
 <!doctype html>
 <html lang="el">
@@ -72,8 +72,11 @@ const KAZAWORKS_URL = 'https://kazaworks.gr';
     <meta name="twitter:card" content="summary_large_image" />
     {isHome && <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />}
     {isHome && <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />}
-    <link rel="apple-touch-icon" href="/images/logo.png" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Tab and home-screen icon: the club crest -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/favicon-192.png" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&text=KAZAWORKS&display=swap" />
     <!-- Cloudflare Web Analytics (visitor stats, no cookies). Added by hand so visitors from Greece/EU are
          counted too: the automatic setup on this account skips EU visitors. -->

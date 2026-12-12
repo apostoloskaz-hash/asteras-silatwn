@@ -4,7 +4,7 @@
 // (new tab) automatically when the site is filled in /admin; without a site it is just a picture.
 // The white logos are made before each build by scripts/make-sponsor-mono.mjs. If a white copy
 // is missing (e.g. a logo that could not be read), the original logo is shown on a white tile.
-import { logoOf, monoOf, aspectOf } from '../lib/sponsors';
+import { logoOf, monoOf } from '../lib/sponsors';
 interface Sponsor { id: string; data: { name: string; logo: string; website: string; tier: string; order: number } }
 interface Props { sponsors: Sponsor[]; }
 const { sponsors } = Astro.props;
@@ -13,16 +13,14 @@ const ordered = [
   ...sorted.filter((s) => s.data.tier === 'Μεγάλος χορηγός'),
   ...sorted.filter((s) => s.data.tier !== 'Μεγάλος χορηγός'),
 ];
-// Very wide logos (e.g. a shop sign) get a tile twice as wide, so they are not tiny.
-const items = await Promise.all(ordered.map(async (s) => {
+const items = ordered.map((s) => {
   const mono = monoOf(s.id, s.data.logo);
-  const src = mono ?? logoOf(s.id, s.data.logo);
-  return { s, mono, src, wide: (await aspectOf(src)) >= 3.5 };
-}));
+  return { s, mono, src: mono ?? logoOf(s.id, s.data.logo) };
+});
 ---
 <div class="sponsor-grid">
-  {items.map(({ s, mono, src, wide }) => (
-    <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} title={s.data.name} class={['tile', !mono && 'plain', wide && 'wide'].filter(Boolean).join(' ')}>
+  {items.map(({ s, mono, src }) => (
+    <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} title={s.data.name} class={mono ? 'tile' : 'tile plain'}>
       <img src={src} alt={s.data.name} loading="lazy" />
     </a>
   ))}

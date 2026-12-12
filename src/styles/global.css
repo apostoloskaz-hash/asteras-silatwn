@@ -281,12 +281,12 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .tier-label { text-align: center; margin: 0 0 10px; font-family: var(--font-head); text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; color: #b8f5c9; }
 .sponsor-major + .tier-label { margin-top: 26px; }
 .sponsor-major { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
-.sponsor-major .tile { display: block; position: relative; width: min(100%, 300px); aspect-ratio: 2 / 1; transition: opacity .2s, transform .2s; }
+.sponsor-major .tile { display: block; position: relative; width: calc((100% - 36px) / 3 * 1.2); aspect-ratio: 3 / 2; transition: opacity .2s, transform .2s; }
 .sponsor-major .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .sponsor-major .tile.plain { background: var(--white); border-radius: 10px; }
 .sponsor-major .tile.plain img { inset: 8%; width: 84%; height: 84%; }
 .sponsor-major a.tile[href]:hover { opacity: .85; transform: scale(1.03); }
-@media (min-width: 720px) { .sponsor-major .tile { width: 360px; } }
+@media (min-width: 720px) { .sponsor-major .tile { width: 192px; } } /* 1.2 x the other sponsors' 160px */
 /* Sponsors page: a wide logo fills its card (the logo area is less tall) */
 .sponsor-card.wide .sc-logo { aspect-ratio: 3 / 1; }
 @media (min-width: 600px) { .sponsor-cards { grid-auto-flow: dense; } .sponsor-card.wide { grid-column: span 2; } }

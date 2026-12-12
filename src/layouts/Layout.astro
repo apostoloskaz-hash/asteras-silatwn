@@ -124,7 +124,7 @@ const KAZAWORKS_URL = 'https://claude.ai/artifact/XcDazLJR6W1AziN4KfvFMe';
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
       window.matchMedia('(min-width: 881px)').addEventListener('change', (m) => { if (m.matches) setOpen(false); });
     </script>
-    <main class="wrap" style="padding-top:16px">
+    <main class="wrap page-main">
       <slot />
     </main>
     {sponsors.length > 0 && current !== '/sponsors' && (

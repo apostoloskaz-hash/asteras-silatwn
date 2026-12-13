@@ -18,7 +18,7 @@
   "send_email": [
     { "name": "EMAIL", "destination_address": "asterasneonsilaton@gmail.com" }
   ],
-  // Push notifications: subscribers and sent notifications. Schema: migrations/0001_push.sql
+  // Push notifications: subscribers and sent notifications. Schema: migrations/0001_push.sql, 0002_scheduled.sql
   "d1_databases": [
     { "binding": "DB", "database_name": "asteras-push", "database_id": "905cfb53-3a41-411b-ab0e-287fbf8f2ec0", "migrations_dir": "migrations" }
   ],
@@ -27,6 +27,8 @@
     "producers": [{ "binding": "PUSH_QUEUE", "queue": "asteras-push" }],
     "consumers": [{ "queue": "asteras-push", "max_batch_size": 1, "max_batch_timeout": 1, "max_retries": 2 }]
   },
+  // Every minute: sends the scheduled notifications that are due (free: cron triggers cost nothing).
+  "triggers": { "crons": ["* * * * *"] },
   // Public values. The secrets VAPID_PRIVATE_KEY and ADMIN_PUSH_PASSWORD are set in Cloudflare, never here.
   "vars": {
     "VAPID_PUBLIC_KEY": "BM6T2Nj9AsRBv1mFmZLmI9fecibkWNsfDx4vDhEbVwD0g6mHx3FPMrw3SJ89HGPxv8-hU4YAnhWROE1Cocmb2_c",

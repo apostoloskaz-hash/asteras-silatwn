@@ -6,3 +6,4 @@ dist/
 .wrangler/
 public/images/sponsors/mono/
 public/images/sponsors/remote/
+.dev.vars

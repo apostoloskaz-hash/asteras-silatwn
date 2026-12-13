@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Admin page: must not appear in Google. -->
+  <meta name="robots" content="noindex" />
+  <title>Αποστολή ειδοποίησης · Διαχείριση</title>
+  <link rel="icon" href="/favicon-48.png" />
+  <style>
+    :root { --green: #1b7a3e; --dark: #0c3b1d; --soft: #e7f2ea; --red: #b3261e; --ink: #161a17; --muted: #5d6a61; --line: #dfe6e1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5f3; color: var(--ink); }
+    header { background: var(--dark); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+    header img { width: 34px; height: 34px; object-fit: contain; }
+    header h1 { font-size: 1.05rem; margin: 0; }
+    main { max-width: 560px; margin: 0 auto; padding: 14px; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(12,59,29,.08); }
+    h2 { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+    label { display: block; font-weight: 600; font-size: .9rem; margin: 10px 0 4px; }
+    input, textarea { width: 100%; font: inherit; font-size: 1.05rem; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    textarea { min-height: 120px; resize: vertical; }
+    button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 16px; cursor: pointer; background: var(--green); color: #fff; width: 100%; font-size: 1.1rem; margin-top: 12px; }
+    button:disabled { opacity: .5; cursor: wait; }
+    .meta { color: var(--muted); font-size: .88rem; margin: 6px 0 0; }
+    .count { float: right; color: var(--muted); font-size: .85rem; font-weight: 400; }
+    .status { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-weight: 600; }
+    .status.ok { background: var(--soft); color: var(--dark); }
+    .status.err { background: #fde8e7; color: var(--red); }
+    .recent { list-style: none; padding: 0; margin: 0; font-size: .9rem; }
+    .recent li { padding: 10px 0; border-top: 1px solid var(--line); }
+    .recent li:first-child { border-top: 0; }
+    .pill { display: inline-block; background: var(--soft); color: var(--dark); border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+    a { color: var(--green); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="/favicon-192.png" alt="" />
+    <h1>Αποστολή ειδοποίησης</h1>
+  </header>
+  <main>
+    <section class="card" id="login">
+      <h2>Σύνδεση</h2>
+      <label for="pass">Κωδικός</label>
+      <input id="pass" type="password" autocomplete="current-password" />
+      <p class="meta">Ο κωδικός μένει αποθηκευμένος σε αυτό το κινητό.</p>
+      <button id="login-btn">Είσοδος</button>
+      <div id="login-status"></div>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card">
+        <p style="margin:0"><span class="pill" id="subs">0</span> συσκευές έχουν ενεργές ειδοποιήσεις.</p>
+      </section>
+
+      <section class="card">
+        <h2>Νέα ειδοποίηση</h2>
+        <label for="body">Μήνυμα <span class="count" id="count">0/240</span></label>
+        <textarea id="body" maxlength="240" placeholder="π.χ. ⚽ ΓΚΟΛ! Αστέρας 1–0, σκόρερ ο Σέρας στο 34′"></textarea>
+        <label for="title">Τίτλος (προαιρετικό)</label>
+        <input id="title" maxlength="80" placeholder="Αν το αφήσεις κενό: Αστέρας Νέων Σιλάτων" />
+        <button id="send-btn">Αποστολή σε όλους</button>
+        <div id="send-status"></div>
+      </section>
+
+      <section class="card">
+        <h2>Τελευταίες αποστολές</h2>
+        <ul class="recent" id="recent"></ul>
+        <p class="meta"><a href="#" id="logout">Αποσύνδεση από αυτό το κινητό</a></p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let pass = localStorage.getItem('pushAdminPass') || '';
+    let subscribers = 0;
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const status = (el, text, ok = true) => { $(el).innerHTML = text ? `<div class="status ${ok ? 'ok' : 'err'}">${text}</div>` : ''; };
+
+    async function call(path, opts = {}) {
+      const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pass } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Σφάλμα ' + res.status);
+      return data;
+    }
+
+    async function load() {
+      const info = await call('/api/push/admin/info');
+      $('login').hidden = true; $('app').hidden = false;
+      subscribers = info.subscribers;
+      $('subs').textContent = subscribers;
+      $('recent').innerHTML = info.recent.length ? info.recent.map((r) =>
+        `<li><strong>${esc(r.title)}</strong><br>${esc(r.body)}<br><span class="meta">${new Date(r.created_at).toLocaleString('el-GR')} · έφτασε σε ${r.ok}/${r.total}${r.failed ? ` · δεν έφτασε σε ${r.failed}` : ''}</span></li>`).join('')
+        : '<li class="meta">Καμία ακόμα.</li>';
+    }
+
+    $('body').addEventListener('input', () => { $('count').textContent = `${$('body').value.length}/240`; });
+
+    $('send-btn').addEventListener('click', async () => {
+      const body = $('body').value.trim();
+      const title = $('title').value.trim();
+      if (!body) { status('send-status', 'Γράψε πρώτα το μήνυμα.', false); return; }
+      if (!confirm(`Αποστολή σε ${subscribers} συσκευές;\n\n${title || 'Αστέρας Νέων Σιλάτων'}\n${body}`)) return;
+      $('send-btn').disabled = true;
+      try {
+        const r = await call('/api/push/admin/send', { method: 'POST', body: JSON.stringify({ title, body, url: '/' }) });
+        status('send-status', `✅ Στάλθηκε σε ${r.total} συσκευές.`);
+        $('body').value = ''; $('title').value = ''; $('count').textContent = '0/240';
+        setTimeout(() => load().catch(() => {}), 5000);
+      } catch (e) {
+        status('send-status', 'Δεν στάλθηκε: ' + esc(e.message), false);
+      } finally {
+        $('send-btn').disabled = false;
+      }
+    });
+
+    $('login-btn').addEventListener('click', async () => {
+      pass = $('pass').value;
+      try { await load(); localStorage.setItem('pushAdminPass', pass); status('login-status', ''); }
+      catch (e) { status('login-status', esc(e.message), false); }
+    });
+    $('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('login-btn').click(); });
+    $('logout').addEventListener('click', (e) => { e.preventDefault(); localStorage.removeItem('pushAdminPass'); location.reload(); });
+
+    if (pass) load().catch(() => { $('login').hidden = false; });
+  </script>
+</body>
+</html>

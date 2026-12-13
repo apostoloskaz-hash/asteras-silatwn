@@ -2,7 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "asteras-silatwn",
   "compatibility_date": "2026-01-01",
-  // Small script: contact form (POST /api/contact) and redirects to https://silatafc.gr. Everything else is the static site.
+  // Small script: contact form (POST /api/contact), push notifications (/api/push/*, worker/push.js)
+  // and redirects to https://silatafc.gr. Everything else is the static site.
   "main": "./worker/index.js",
   "previews": {},
   "assets": {
@@ -11,10 +12,24 @@
     "not_found_handling": "404-page",
     // The script runs first for pages and /api/* (contact form, and the redirect of www/workers.dev to
     // https://silatafc.gr, see worker/index.js). Images and CSS/JS skip it: they stay free and fast.
-    "run_worker_first": ["/*", "!/_astro/*", "!/images/*", "!/admin/*", "!/favicon.svg", "!/favicon.ico", "!/favicon-48.png", "!/favicon-192.png"]
+    "run_worker_first": ["/*", "!/_astro/*", "!/images/*", "!/admin/*", "!/favicon.svg", "!/favicon.ico", "!/favicon-48.png", "!/favicon-192.png", "!/icon-512.png", "!/sw.js", "!/manifest.webmanifest"]
   },
   // Contact form emails: may only go to the club's address (Cloudflare Email Routing).
   "send_email": [
     { "name": "EMAIL", "destination_address": "asterasneonsilaton@gmail.com" }
-  ]
+  ],
+  // Push notifications: subscribers and sent notifications. Schema: migrations/0001_push.sql
+  "d1_databases": [
+    { "binding": "DB", "database_name": "asteras-push", "database_id": "905cfb53-3a41-411b-ab0e-287fbf8f2ec0", "migrations_dir": "migrations" }
+  ],
+  // Notifications go out in batches of 40 (free plan: at most 50 outgoing requests per run).
+  "queues": {
+    "producers": [{ "binding": "PUSH_QUEUE", "queue": "asteras-push" }],
+    "consumers": [{ "queue": "asteras-push", "max_batch_size": 1, "max_batch_timeout": 1, "max_retries": 2 }]
+  },
+  // Public values. The secrets VAPID_PRIVATE_KEY and ADMIN_PUSH_PASSWORD are set in Cloudflare, never here.
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BM6T2Nj9AsRBv1mFmZLmI9fecibkWNsfDx4vDhEbVwD0g6mHx3FPMrw3SJ89HGPxv8-hU4YAnhWROE1Cocmb2_c",
+    "VAPID_SUBJECT": "https://silatafc.gr"
+  }
 }

@@ -1,0 +1,92 @@
+---
+// Push notifications: visitors turn them on or off here, and iPhone users see how to add the site to the home screen.
+// Shared browser code: src/scripts/push.ts. Server: worker/push.js. Service worker: public/sw.js.
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Ειδοποιήσεις" description="Ενεργοποίησε τις ειδοποιήσεις του Αστέρα Νέων Σιλάτων και μάθε πρώτος τα νέα της ομάδας.">
+  <h1>🔔 Ειδοποιήσεις</h1>
+  <section class="card push-card">
+    <p class="push-lead">Μάθε πρώτος τα νέα του Αστέρα: αγώνες, σκορ και ανακοινώσεις, κατευθείαν στο κινητό σου.</p>
+
+    <div id="push-state" class="push-state" aria-live="polite">
+      <p class="meta">Έλεγχος…</p>
+    </div>
+
+    <div id="push-actions" hidden>
+      <button type="button" class="btn push-btn" id="push-on">🔔 Θέλω να λαμβάνω ειδοποιήσεις</button>
+      <button type="button" class="btn-ghost push-btn" id="push-off" hidden>Απενεργοποίηση</button>
+    </div>
+
+    <!-- iPhone/iPad: notifications work only from the icon on the home screen (Apple rule). -->
+    <div id="ios-help" class="push-help" hidden>
+      <h2>Σε iPhone: 3 βήματα</h2>
+      <ol>
+        <li>Πάτα το κουμπί <strong>Κοινοποίηση</strong> <span aria-hidden="true">(το τετράγωνο με το βελάκι ↑)</span> κάτω ή πάνω στο Safari.</li>
+        <li>Διάλεξε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong> και πάτα <strong>Προσθήκη</strong>.</li>
+        <li>Άνοιξε τον <strong>Αστέρα</strong> από το νέο εικονίδιο στην οθόνη σου, έλα ξανά σε αυτή τη σελίδα και πάτα <strong>«Θέλω να λαμβάνω ειδοποιήσεις»</strong>.</li>
+      </ol>
+    </div>
+
+    <div id="denied-help" class="push-help" hidden>
+      <h2>Οι ειδοποιήσεις είναι μπλοκαρισμένες</h2>
+      <p>Τις έχεις απορρίψει για αυτό το site. Για να τις ανοίξεις: πάτα το εικονίδιο δίπλα στη διεύθυνση (🔒 ή ⓘ) → <strong>Ειδοποιήσεις</strong> → <strong>Να επιτρέπονται</strong>, και ανανέωσε τη σελίδα. Σε iPhone: Ρυθμίσεις → Ειδοποιήσεις → Αστέρας.</p>
+    </div>
+
+    <p class="meta push-note">Δεν χρειάζεται email ή λογαριασμός. Μπορείς να τις κλείσεις όποτε θέλεις από αυτή τη σελίδα.</p>
+  </section>
+</Layout>
+
+<script>
+  import { pushSupported, isIos, isStandalone, existingSubscription, subscribe, unsubscribe } from '../scripts/push';
+  const stateEl = document.getElementById('push-state')!;
+  const actions = document.getElementById('push-actions')!;
+  const onBtn = document.getElementById('push-on') as HTMLButtonElement;
+  const offBtn = document.getElementById('push-off') as HTMLButtonElement;
+  const iosHelp = document.getElementById('ios-help')!;
+  const deniedHelp = document.getElementById('denied-help')!;
+
+  function say(html: string) { stateEl.innerHTML = `<p>${html}</p>`; }
+
+  async function render() {
+    if (!pushSupported) {
+      if (isIos && !isStandalone) { say('Για να λαμβάνεις ειδοποιήσεις στο iPhone, πρόσθεσε πρώτα το site στην οθόνη σου:'); iosHelp.hidden = false; return; }
+      say('Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις. Δοκίμασε με Chrome, Firefox, Edge ή Safari (νέα έκδοση).');
+      return;
+    }
+    if (Notification.permission === 'denied') { say('🚫 Οι ειδοποιήσεις είναι μπλοκαρισμένες.'); deniedHelp.hidden = false; return; }
+    const sub = Notification.permission === 'granted' ? await existingSubscription() : null;
+    actions.hidden = false;
+    onBtn.hidden = Boolean(sub);
+    offBtn.hidden = !sub;
+    say(sub ? '✅ <strong>Οι ειδοποιήσεις είναι ενεργές</strong> σε αυτή τη συσκευή.' : 'Οι ειδοποιήσεις είναι κλειστές σε αυτή τη συσκευή.');
+  }
+
+  onBtn.addEventListener('click', async () => {
+    onBtn.disabled = true;
+    const r = await subscribe();
+    onBtn.disabled = false;
+    if (r === 'error') say('⚠️ Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο.');
+    else await render();
+  });
+
+  offBtn.addEventListener('click', async () => {
+    offBtn.disabled = true;
+    try { await unsubscribe(); } finally { offBtn.disabled = false; await render(); }
+  });
+
+  render().catch(() => say('⚠️ Κάτι πήγε στραβά. Ανανέωσε τη σελίδα.'));
+</script>
+
+<style>
+  .push-card { max-width: 640px; }
+  .push-lead { font-size: 1.1rem; margin-top: 0; }
+  .push-state p { margin: 0 0 12px; }
+  .push-btn { font-size: 1.05rem; padding: 12px 20px; border: 0; cursor: pointer; font-family: inherit; }
+  .btn-ghost.push-btn { background: transparent; border: 2px solid var(--green); }
+  .push-btn:disabled { opacity: .6; cursor: wait; }
+  .push-help { background: var(--green-soft); border-radius: 10px; padding: 14px 16px; margin: 8px 0 12px; }
+  .push-help h2 { font-size: 1.05rem; margin-bottom: 8px; }
+  .push-help ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .push-help p { margin: 0; }
+  .push-note { margin: 14px 0 0; font-size: .9rem; }
+</style>

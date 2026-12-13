@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Admin page: must not appear in Google. -->
+  <meta name="robots" content="noindex" />
+  <title>Ειδοποιήσεις αγώνα · Διαχείριση</title>
+  <link rel="icon" href="/favicon-48.png" />
+  <style>
+    :root { --green: #1b7a3e; --dark: #0c3b1d; --soft: #e7f2ea; --red: #b3261e; --ink: #161a17; --muted: #5d6a61; --line: #dfe6e1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5f3; color: var(--ink); }
+    header { background: var(--dark); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+    header img { width: 34px; height: 34px; object-fit: contain; }
+    header h1 { font-size: 1.05rem; margin: 0; }
+    main { max-width: 560px; margin: 0 auto; padding: 14px; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(12,59,29,.08); }
+    h2 { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+    label { display: block; font-weight: 600; font-size: .9rem; margin: 8px 0 4px; }
+    input, textarea, select { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    textarea { min-height: 70px; resize: vertical; }
+    button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 14px; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    .primary { background: var(--green); color: #fff; width: 100%; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .big { font-size: 1.15rem; padding: 18px 10px; }
+    .goal { background: var(--green); color: #fff; font-size: 1.35rem; padding: 22px 10px; }
+    .theirs { background: #fff; color: var(--red); border: 2px solid var(--red); }
+    .plain { background: var(--soft); color: var(--dark); }
+    .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
+    .team { font-weight: 800; font-size: .95rem; }
+    .team.ours { color: var(--green); }
+    .score { font-size: 2.4rem; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .adjust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .adjust button { padding: 8px 4px; font-size: .85rem; background: #f2f5f3; color: var(--ink); }
+    .meta { color: var(--muted); font-size: .88rem; margin: 6px 0 0; }
+    .status { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-weight: 600; }
+    .status.ok { background: var(--soft); color: var(--dark); }
+    .status.err { background: #fde8e7; color: var(--red); }
+    .recent { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
+    .recent li { padding: 8px 0; border-top: 1px solid var(--line); }
+    .recent li:first-child { border-top: 0; }
+    .pill { display: inline-block; background: var(--soft); color: var(--dark); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: .85rem; }
+    .grid-gap { display: grid; gap: 10px; }
+    a { color: var(--green); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="/favicon-192.png" alt="" />
+    <h1>Ειδοποιήσεις αγώνα</h1>
+  </header>
+  <main>
+    <!-- Login -->
+    <section class="card" id="login">
+      <h2>Σύνδεση</h2>
+      <label for="pass">Κωδικός</label>
+      <input id="pass" type="password" autocomplete="current-password" />
+      <p class="meta">Ο κωδικός μένει αποθηκευμένος σε αυτό το κινητό.</p>
+      <button class="primary" id="login-btn" style="margin-top:10px">Είσοδος</button>
+      <div id="login-status"></div>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card">
+        <h2>Συνδρομητές</h2>
+        <p style="margin:0"><span class="pill" id="subs">0</span> συσκευές θα λάβουν τις ειδοποιήσεις.</p>
+      </section>
+
+      <!-- Match and score -->
+      <section class="card">
+        <h2>Αγώνας</h2>
+        <div class="row">
+          <div><label for="opp">Αντίπαλος</label><input id="opp" placeholder="π.χ. Αναγέννηση Παλιουρίου" /></div>
+          <div><label for="venue">Έδρα</label>
+            <select id="venue"><option value="home">Εντός (εμείς πρώτοι)</option><option value="away">Εκτός (αυτοί πρώτοι)</option></select>
+          </div>
+        </div>
+        <p class="meta" id="match-info"></p>
+        <div class="scoreboard" style="margin-top:12px">
+          <div class="team" id="t-left"></div>
+          <div class="score" id="score">0–0</div>
+          <div class="team" id="t-right"></div>
+        </div>
+        <div class="adjust">
+          <button data-adj="us:-1">Εμείς −1</button><button data-adj="us:1">Εμείς +1</button>
+          <button data-adj="them:-1">Αυτοί −1</button><button data-adj="them:1">Αυτοί +1</button>
+        </div>
+        <p class="meta">Τα κουμπιά ±1 διορθώνουν μόνο το σκορ, χωρίς να στείλουν ειδοποίηση. Για νέο αγώνα: <a href="#" id="reset">μηδένισε το σκορ</a>.</p>
+      </section>
+
+      <!-- Send buttons -->
+      <section class="card grid-gap">
+        <h2>Αποστολή</h2>
+        <div class="row">
+          <div><label for="scorer">Σκόρερ (προαιρετικό)</label><input id="scorer" placeholder="π.χ. Σέρας" /></div>
+          <div><label for="minute">Λεπτό (προαιρετικό)</label><input id="minute" inputmode="numeric" placeholder="π.χ. 34" /></div>
+        </div>
+        <button class="goal" data-send="goal">⚽ ΓΚΟΛ ΑΣΤΕΡΑΣ!</button>
+        <button class="big theirs" data-send="against">Γκολ αντιπάλου</button>
+        <div class="row">
+          <button class="big plain" data-send="kickoff">▶️ Σέντρα</button>
+          <button class="big plain" data-send="half">⏸ Ημίχρονο</button>
+        </div>
+        <div class="row">
+          <button class="big plain" data-send="second">▶️ 2ο ημίχρονο</button>
+          <button class="big plain" data-send="final">🏁 Τελικό</button>
+        </div>
+        <div id="send-status"></div>
+      </section>
+
+      <!-- Custom message -->
+      <section class="card">
+        <h2>Δικό σου μήνυμα</h2>
+        <label for="c-title">Τίτλος</label>
+        <input id="c-title" maxlength="80" placeholder="π.χ. Αναβολή αγώνα" />
+        <label for="c-body">Κείμενο</label>
+        <textarea id="c-body" maxlength="240" placeholder="π.χ. Ο σημερινός αγώνας αναβάλλεται λόγω καιρού."></textarea>
+        <label for="c-url">Σελίδα που ανοίγει (προαιρετικό)</label>
+        <input id="c-url" placeholder="/ ή /news" />
+        <button class="primary" data-send="custom" style="margin-top:10px">Αποστολή μηνύματος</button>
+      </section>
+
+      <!-- Automatic reminder -->
+      <section class="card" id="reminder-card" hidden>
+        <h2>Αυτόματη υπενθύμιση 30′</h2>
+        <p style="margin:0" id="reminder-text"></p>
+        <button class="plain" id="skip-reminder" style="margin-top:10px;width:100%">Να ΜΗ σταλεί (αναβολή ή αλλαγή ώρας)</button>
+      </section>
+
+      <section class="card">
+        <h2>Τελευταίες αποστολές</h2>
+        <ul class="recent" id="recent"></ul>
+        <p class="meta"><a href="#" id="logout">Αποσύνδεση από αυτό το κινητό</a></p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const OURS = 'Αστέρας';
+    let pass = localStorage.getItem('pushAdminPass') || '';
+    let info = null;
+    let state = JSON.parse(localStorage.getItem('pushMatch') || '{"us":0,"them":0,"opp":"","venue":"home","key":""}');
+
+    const save = () => localStorage.setItem('pushMatch', JSON.stringify(state));
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const oppName = () => state.opp.trim() || 'Αντίπαλος';
+    const line = () => state.venue === 'home'
+      ? `${OURS} ${state.us}–${state.them} ${oppName()}`
+      : `${oppName()} ${state.them}–${state.us} ${OURS}`;
+
+    function renderScore() {
+      $('opp').value = state.opp;
+      $('venue').value = state.venue;
+      const left = state.venue === 'home' ? [OURS, true] : [oppName(), false];
+      const right = state.venue === 'home' ? [oppName(), false] : [OURS, true];
+      $('t-left').textContent = left[0]; $('t-left').className = 'team' + (left[1] ? ' ours' : '');
+      $('t-right').textContent = right[0]; $('t-right').className = 'team' + (right[1] ? ' ours' : '');
+      $('score').textContent = state.venue === 'home' ? `${state.us}–${state.them}` : `${state.them}–${state.us}`;
+    }
+
+    async function call(path, opts = {}) {
+      const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pass } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(data.error || 'Σφάλμα ' + res.status), { status: res.status });
+      return data;
+    }
+
+    function status(el, text, ok = true) { $(el).innerHTML = text ? `<div class="status ${ok ? 'ok' : 'err'}">${text}</div>` : ''; }
+
+    async function load() {
+      info = await call('/api/push/admin/info');
+      $('login').hidden = true; $('app').hidden = false;
+      $('subs').textContent = info.subscribers;
+      const m = info.match;
+      // New match from the league programme: take its teams and reset the score.
+      if (m && state.key !== m.key) {
+        state = { us: 0, them: 0, opp: m.weAreHome ? m.away : m.home, venue: m.weAreHome ? 'home' : 'away', key: m.key };
+        save();
+      }
+      $('match-info').textContent = m ? `Από το πρόγραμμα: ${m.home} – ${m.away}, ${m.date.split('-').reverse().join('/')} στις ${m.time}${m.field ? ', ' + m.field : ''}` : 'Δεν βρέθηκε επόμενος αγώνας στο πρόγραμμα. Γράψε τον αντίπαλο με το χέρι.';
+      $('reminder-card').hidden = !m;
+      if (m) {
+        const t = { pending: '⏳ Θα σταλεί αυτόματα 30 λεπτά πριν τη σέντρα.', sent: '✅ Στάλθηκε.', skipped: '🚫 Ακυρώθηκε: δεν θα σταλεί.' }[info.reminder] || '';
+        $('reminder-text').textContent = t;
+        $('skip-reminder').hidden = info.reminder !== 'pending';
+      }
+      $('recent').innerHTML = info.recent.length ? info.recent.map((r) =>
+        `<li><strong>${esc(r.title)}</strong><br>${esc(r.body)}<br><span class="meta">${new Date(r.created_at).toLocaleString('el-GR')} · έφτασε σε ${r.ok}/${r.total}${r.failed ? ` · αποτυχίες ${r.failed}` : ''}</span></li>`).join('') : '<li class="meta">Καμία ακόμα.</li>';
+      renderScore();
+    }
+
+    function extra() {
+      const who = $('scorer').value.trim();
+      const min = $('minute').value.trim().replace(/\D/g, '');
+      return [who, min ? `${min}′` : ''].filter(Boolean).join(', ');
+    }
+
+    function message(kind) {
+      const ex = extra();
+      switch (kind) {
+        case 'goal': return { title: '⚽ ΓΚΟΛ για τον Αστέρα!', body: `${line()}${ex ? ` (${ex})` : ''} 💚` };
+        case 'against': return { title: `Γκολ: ${oppName()}`, body: `${line()}${ex ? ` (${ex})` : ''}` };
+        case 'kickoff': return { title: '▶️ Ξεκίνησε ο αγώνας!', body: `${line().replace(/ \d+–\d+ /, ' – ')}. Πάμε Αστέρα! 💚` };
+        case 'half': return { title: '⏸ Ημίχρονο', body: line() };
+        case 'second': return { title: '▶️ Ξεκίνησε το 2ο ημίχρονο', body: line() };
+        case 'final': {
+          const r = state.us > state.them ? '🏆 ΝΙΚΗ! ' : state.us === state.them ? '🤝 Ισοπαλία. ' : '';
+          return { title: `🏁 Τελικό: ${r}`.trim(), body: line() };
+        }
+        case 'custom': return { title: $('c-title').value.trim(), body: $('c-body').value.trim(), url: $('c-url').value.trim() || '/' };
+      }
+    }
+
+    async function send(kind, btn) {
+      // Goals change the score first, so the message carries the new score.
+      const before = { ...state };
+      if (kind === 'goal') state.us++;
+      if (kind === 'against') state.them++;
+      const msg = message(kind);
+      if (!msg.title) { status('send-status', 'Γράψε τίτλο.', false); return; }
+      if (!confirm(`Αποστολή σε ${info?.subscribers ?? 0} συσκευές;\n\n${msg.title}\n${msg.body}`)) { state = before; return; }
+      save(); renderScore();
+      btn.disabled = true;
+      try {
+        const r = await call('/api/push/admin/send', { method: 'POST', body: JSON.stringify({ ...msg, kind, url: msg.url || '/' }) });
+        status('send-status', `Στάλθηκε: «${esc(msg.title)}» σε ${r.total} συσκευές.`);
+        $('scorer').value = ''; $('minute').value = '';
+        if (kind === 'custom') { $('c-title').value = ''; $('c-body').value = ''; $('c-url').value = ''; }
+        setTimeout(() => load().catch(() => {}), 4000);
+      } catch (e) {
+        state = before; save(); renderScore();
+        status('send-status', 'Δεν στάλθηκε: ' + esc(e.message), false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    $('login-btn').addEventListener('click', async () => {
+      pass = $('pass').value;
+      try { await load(); localStorage.setItem('pushAdminPass', pass); status('login-status', ''); }
+      catch (e) { status('login-status', esc(e.message), false); }
+    });
+    $('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('login-btn').click(); });
+    $('logout').addEventListener('click', (e) => { e.preventDefault(); localStorage.removeItem('pushAdminPass'); location.reload(); });
+    $('reset').addEventListener('click', (e) => { e.preventDefault(); if (confirm('Μηδενισμός σκορ;')) { state.us = 0; state.them = 0; save(); renderScore(); } });
+    $('opp').addEventListener('input', () => { state.opp = $('opp').value; save(); renderScore(); });
+    $('venue').addEventListener('change', () => { state.venue = $('venue').value; save(); renderScore(); });
+    document.querySelectorAll('[data-adj]').forEach((b) => b.addEventListener('click', () => {
+      const [who, d] = b.dataset.adj.split(':');
+      state[who] = Math.max(0, state[who] + Number(d)); save(); renderScore();
+    }));
+    document.querySelectorAll('[data-send]').forEach((b) => b.addEventListener('click', () => send(b.dataset.send, b)));
+    $('skip-reminder').addEventListener('click', async () => {
+      if (!info?.match || !confirm('Να μη σταλεί η αυτόματη υπενθύμιση για αυτόν τον αγώνα;')) return;
+      try { await call('/api/push/admin/skip-reminder', { method: 'POST', body: JSON.stringify({ key: info.match.key }) }); await load(); }
+      catch (e) { alert(e.message); }
+    });
+
+    renderScore();
+    if (pass) load().catch(() => { $('login').hidden = false; });
+  </script>
+</body>
+</html>

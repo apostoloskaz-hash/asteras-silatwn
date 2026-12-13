@@ -77,6 +77,8 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .match-info li { white-space: nowrap; }
 .countdown { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 .countdown div { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 10px; padding: 8px 4px 6px; width: 64px; text-align: center; backdrop-filter: blur(2px); }
+.notify-cta { display: inline-block; margin-top: 12px; color: var(--white); background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: .9rem; text-decoration: none; }
+.notify-cta:hover { background: rgba(255,255,255,.24); }
 .countdown strong { font-weight: 900; display: block; font-family: var(--font-head); font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .countdown span { font-weight: 700; display: block; margin-top: 4px; font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
 

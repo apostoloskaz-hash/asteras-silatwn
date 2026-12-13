@@ -1,10 +1,13 @@
 // Small Worker in front of the static site.
-// Static pages are served from ./dist as before; this script only answers POST /api/contact
-// (the contact form) and sends the message by email through Cloudflare Email Routing.
+// Static pages are served from ./dist as before; this script answers POST /api/contact
+// (the contact form, sent by email through Cloudflare Email Routing) and the push-notification
+// API /api/push/* (worker/push.js), and runs the match reminder (cron) and the notification sender (queue).
 //
 // Setup the club must do once in Cloudflare (see SETUP-GUIDE-GR.md, "Φόρμα επικοινωνίας"):
 //   1) Email Routing enabled for silatafc.gr
 //   2) asterasneonsilaton@gmail.com added and verified as a destination address
+
+import { handlePush, pushScheduled, pushQueue } from './push.js';
 
 const TO = 'asterasneonsilaton@gmail.com';
 const FROM = { email: 'noreply@silatafc.gr', name: 'silatafc.gr' };
@@ -102,6 +105,8 @@ export default {
     const url = new URL(request.url);
     const redirect = canonicalRedirect(url);
     if (redirect) return redirect;
+    // Push API also works on preview links, so it can be tried before going live.
+    if (url.pathname.startsWith('/api/push/')) return handlePush(request, env);
     if (url.hostname.endsWith('.workers.dev')) return noindex(await env.ASSETS.fetch(request));
     if (url.pathname === '/api/contact') {
       if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
@@ -109,4 +114,7 @@ export default {
     }
     return env.ASSETS.fetch(request);
   },
+
+  scheduled: pushScheduled,
+  queue: pushQueue,
 };

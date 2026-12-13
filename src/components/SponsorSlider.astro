@@ -8,7 +8,7 @@ const list = [...sponsors].sort((a, b) => a.data.order - b.data.order);
 const duration = Math.max(10, list.length * 2.5);
 ---
 {list.length > 0 && (
-  <div class="marquee" aria-label="Χορηγοί" style={`--dur:${duration}s`}>
+  <div class="marquee" aria-label="Υποστηρικτές" style={`--dur:${duration}s`}>
     <div class="marquee-track">
       {[0, 1].map((copy) => list.map((s) => (
         <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} aria-hidden={copy === 1 ? 'true' : undefined} tabindex={copy === 1 ? -1 : undefined}>

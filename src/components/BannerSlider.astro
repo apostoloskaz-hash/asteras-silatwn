@@ -6,7 +6,7 @@ interface Props { items: Item[]; }
 const { items } = Astro.props;
 ---
 {items.length > 0 && (
-  <section class="banner-slider-wrap" aria-label="Χορηγοί">
+  <section class="banner-slider-wrap" aria-label="Υποστηρικτές">
     <div class="banner-slider" id="banner-slider">
       {items.map((b) => (
         <a href={b.website || undefined} target="_blank" rel="sponsored noopener" aria-label={b.name} class={b.logo ? 'is-logo' : undefined}>

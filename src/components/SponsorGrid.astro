@@ -14,13 +14,13 @@ const toItem = (s: Sponsor) => {
   const mono = s.data.colorTile ? null : monoOf(s.id, s.data.logo);
   return { s, mono, src: mono ?? logoOf(s.id, s.data.logo) };
 };
-// Major sponsors ("Μεγάλος χορηγός") on top, big, with their own label; the rest below, all the same size.
-const major = sorted.filter((s) => s.data.tier === 'Μεγάλος χορηγός').map(toItem);
-const others = sorted.filter((s) => s.data.tier !== 'Μεγάλος χορηγός').map(toItem);
+// Major sponsors ("Μεγάλος υποστηρικτής") on top, big, with their own label; the rest below, all the same size.
+const major = sorted.filter((s) => s.data.tier === 'Μεγάλος υποστηρικτής').map(toItem);
+const others = sorted.filter((s) => s.data.tier !== 'Μεγάλος υποστηρικτής').map(toItem);
 ---
 {major.length > 0 && (
   <>
-    <p class="tier-label">{major.length > 1 ? 'Μεγάλοι χορηγοί' : 'Μεγάλος χορηγός'}</p>
+    <p class="tier-label">{major.length > 1 ? 'Μεγάλοι υποστηρικτές' : 'Μεγάλος υποστηρικτής'}</p>
     <div class="sponsor-major">
       {major.map(({ s, mono, src }) => (
         <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} title={s.data.name} class={mono ? 'tile' : 'tile plain'}>
@@ -32,7 +32,7 @@ const others = sorted.filter((s) => s.data.tier !== 'Μεγάλος χορηγό
 )}
 {others.length > 0 && (
   <>
-    {major.length > 0 && <p class="tier-label">Χορηγοί</p>}
+    {major.length > 0 && <p class="tier-label">Υποστηρικτές</p>}
     <div class="sponsor-grid">
       {others.map(({ s, mono, src }) => (
         <a href={s.data.website || undefined} target="_blank" rel="sponsored noopener" aria-label={s.data.name} title={s.data.name} class={mono ? 'tile' : 'tile plain'}>

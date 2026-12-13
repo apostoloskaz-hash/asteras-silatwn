@@ -5,6 +5,7 @@ import '../styles/global.css';
 import club from '../data/club.json';
 import { getCollection } from 'astro:content';
 import SponsorGrid from '../components/SponsorGrid.astro';
+import IosInstallGuide from '../components/IosInstallGuide.astro';
 
 // SEO: every page gets a title, a description, a canonical link to https://silatafc.gr and a share image.
 // fullTitle: use the title as-is (the home page), instead of "<title> | <club name>".
@@ -154,7 +155,12 @@ const KAZAWORKS_URL = 'https://claude.ai/artifact/XcDazLJR6W1AziN4KfvFMe';
         bar.hidden = false;
       })().catch(hide);
       yes?.addEventListener('click', async () => {
-        if (!pushSupported) { location.href = '/notifications'; return; }
+        // iPhone in Safari/Chrome: first the home-screen icon (window with an arrow), then "Ναι" from there.
+        if (!pushSupported) {
+          if (isIos && !isStandalone) document.dispatchEvent(new Event('show-ios-guide'));
+          else location.href = '/notifications';
+          return;
+        }
         yes.disabled = true;
         const r = await subscribe();
         if (r === 'ok') {
@@ -230,5 +236,6 @@ const KAZAWORKS_URL = 'https://claude.ai/artifact/XcDazLJR6W1AziN4KfvFMe';
         </p>
       </div>
     </footer>
+    <IosInstallGuide />
   </body>
 </html>

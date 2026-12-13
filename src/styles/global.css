@@ -77,8 +77,6 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 .match-info li { white-space: nowrap; }
 .countdown { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 .countdown div { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 10px; padding: 8px 4px 6px; width: 64px; text-align: center; backdrop-filter: blur(2px); }
-.notify-cta { display: inline-block; margin-top: 12px; color: var(--white); background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: .9rem; text-decoration: none; }
-.notify-cta:hover { background: rgba(255,255,255,.24); }
 .countdown strong { font-weight: 900; display: block; font-family: var(--font-head); font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .countdown span { font-weight: 700; display: block; margin-top: 4px; font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
 
@@ -338,3 +336,12 @@ tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 /* Room under the header so the crest that sticks out never covers page titles */
 .page-main { padding-top: 46px; }
 @media (max-width: 880px) { .page-main { padding-top: 34px; } }
+
+/* "I want notifications" bar at the top of every page (Layout.astro) */
+.push-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--white); border: 2px solid var(--green); border-radius: var(--radius); padding: 10px 12px 10px 16px; margin: 0 0 16px; box-shadow: var(--shadow); }
+.push-bar[hidden] { display: none; }
+.push-bar-text { font-weight: 700; color: var(--green-dark); }
+.push-bar-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.push-bar-yes { background: var(--green); color: var(--white); border: 0; border-radius: 8px; padding: 9px 16px; font: inherit; font-weight: 800; cursor: pointer; }
+.push-bar-yes:disabled { opacity: .6; cursor: wait; }
+.push-bar-close { background: none; border: 0; color: var(--muted); font-size: 1.1rem; padding: 6px 8px; cursor: pointer; }

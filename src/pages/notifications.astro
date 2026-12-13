@@ -1,24 +1,19 @@
 ---
-// Push notifications: fans turn them on here (match in 30 minutes, goals, half time, full time).
-// The browser side of /api/push/ (worker/index.js). The service worker is public/sw.js.
+// Push notifications: visitors turn them on or off here, and iPhone users see how to add the site to the home screen.
+// Shared browser code: src/scripts/push.ts. Server: worker/push.js. Service worker: public/sw.js.
 import Layout from '../layouts/Layout.astro';
 ---
-<Layout title="Ειδοποιήσεις" description="Ενεργοποίησε τις ειδοποιήσεις του Αστέρα Νέων Σιλάτων: υπενθύμιση πριν τον αγώνα, γκολ, ημίχρονο και τελικό σκορ.">
+<Layout title="Ειδοποιήσεις" description="Ενεργοποίησε τις ειδοποιήσεις του Αστέρα Νέων Σιλάτων και μάθε πρώτος τα νέα της ομάδας.">
   <h1>🔔 Ειδοποιήσεις</h1>
   <section class="card push-card">
-    <p class="push-lead">Μάθε πρώτος τι γίνεται στο γήπεδο, ακόμα κι αν δεν είσαι εκεί:</p>
-    <ul class="push-list">
-      <li>⏰ 30 λεπτά πριν τη σέντρα</li>
-      <li>⚽ Κάθε γκολ, με το σκορ</li>
-      <li>⏸ Ημίχρονο και 🏁 τελικό αποτέλεσμα</li>
-    </ul>
+    <p class="push-lead">Μάθε πρώτος τα νέα του Αστέρα: αγώνες, σκορ και ανακοινώσεις, κατευθείαν στο κινητό σου.</p>
 
     <div id="push-state" class="push-state" aria-live="polite">
       <p class="meta">Έλεγχος…</p>
     </div>
 
     <div id="push-actions" hidden>
-      <button type="button" class="btn push-btn" id="push-on">🔔 Ενεργοποίηση ειδοποιήσεων</button>
+      <button type="button" class="btn push-btn" id="push-on">🔔 Θέλω να λαμβάνω ειδοποιήσεις</button>
       <button type="button" class="btn-ghost push-btn" id="push-off" hidden>Απενεργοποίηση</button>
     </div>
 
@@ -28,7 +23,7 @@ import Layout from '../layouts/Layout.astro';
       <ol>
         <li>Πάτα το κουμπί <strong>Κοινοποίηση</strong> <span aria-hidden="true">(το τετράγωνο με το βελάκι ↑)</span> κάτω ή πάνω στο Safari.</li>
         <li>Διάλεξε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong> και πάτα <strong>Προσθήκη</strong>.</li>
-        <li>Άνοιξε τον <strong>Αστέρα</strong> από το νέο εικονίδιο στην οθόνη σου, έλα σε αυτή τη σελίδα και πάτα <strong>Ενεργοποίηση</strong>.</li>
+        <li>Άνοιξε τον <strong>Αστέρα</strong> από το νέο εικονίδιο στην οθόνη σου, έλα ξανά σε αυτή τη σελίδα και πάτα <strong>«Θέλω να λαμβάνω ειδοποιήσεις»</strong>.</li>
       </ol>
     </div>
 
@@ -42,6 +37,7 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <script>
+  import { pushSupported, isIos, isStandalone, existingSubscription, subscribe, unsubscribe } from '../scripts/push';
   const stateEl = document.getElementById('push-state')!;
   const actions = document.getElementById('push-actions')!;
   const onBtn = document.getElementById('push-on') as HTMLButtonElement;
@@ -49,32 +45,16 @@ import Layout from '../layouts/Layout.astro';
   const iosHelp = document.getElementById('ios-help')!;
   const deniedHelp = document.getElementById('denied-help')!;
 
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
-  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-
   function say(html: string) { stateEl.innerHTML = `<p>${html}</p>`; }
 
-  function b64ToBytes(b64: string) {
-    const s = b64.replace(/-/g, '+').replace(/_/g, '/');
-    const bin = atob(s + '='.repeat((4 - (s.length % 4)) % 4));
-    return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  }
-
-  async function currentSub() {
-    const reg = await navigator.serviceWorker.register('/sw.js');
-    await navigator.serviceWorker.ready;
-    return { reg, sub: await reg.pushManager.getSubscription() };
-  }
-
   async function render() {
-    if (!supported) {
-      if (isIos && !standalone) { say('Για να λαμβάνεις ειδοποιήσεις στο iPhone, πρόσθεσε πρώτα το site στην οθόνη σου:'); iosHelp.hidden = false; return; }
+    if (!pushSupported) {
+      if (isIos && !isStandalone) { say('Για να λαμβάνεις ειδοποιήσεις στο iPhone, πρόσθεσε πρώτα το site στην οθόνη σου:'); iosHelp.hidden = false; return; }
       say('Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις. Δοκίμασε με Chrome, Firefox, Edge ή Safari (νέα έκδοση).');
       return;
     }
     if (Notification.permission === 'denied') { say('🚫 Οι ειδοποιήσεις είναι μπλοκαρισμένες.'); deniedHelp.hidden = false; return; }
-    const { sub } = await currentSub();
+    const sub = Notification.permission === 'granted' ? await existingSubscription() : null;
     actions.hidden = false;
     onBtn.hidden = Boolean(sub);
     offBtn.hidden = !sub;
@@ -83,34 +63,15 @@ import Layout from '../layouts/Layout.astro';
 
   onBtn.addEventListener('click', async () => {
     onBtn.disabled = true;
-    try {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { await render(); return; }
-      const { reg } = await currentSub();
-      const { publicKey } = await (await fetch('/api/push/key')).json();
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
-      const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub) });
-      if (!res.ok) { await sub.unsubscribe(); throw new Error('save failed'); }
-      await render();
-    } catch {
-      say('⚠️ Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο.');
-    } finally {
-      onBtn.disabled = false;
-    }
+    const r = await subscribe();
+    onBtn.disabled = false;
+    if (r === 'error') say('⚠️ Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο.');
+    else await render();
   });
 
   offBtn.addEventListener('click', async () => {
     offBtn.disabled = true;
-    try {
-      const { sub } = await currentSub();
-      if (sub) {
-        await fetch('/api/push/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) });
-        await sub.unsubscribe();
-      }
-    } finally {
-      offBtn.disabled = false;
-      await render();
-    }
+    try { await unsubscribe(); } finally { offBtn.disabled = false; await render(); }
   });
 
   render().catch(() => say('⚠️ Κάτι πήγε στραβά. Ανανέωσε τη σελίδα.'));
@@ -119,7 +80,6 @@ import Layout from '../layouts/Layout.astro';
 <style>
   .push-card { max-width: 640px; }
   .push-lead { font-size: 1.1rem; margin-top: 0; }
-  .push-list { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; font-weight: 600; }
   .push-state p { margin: 0 0 12px; }
   .push-btn { font-size: 1.05rem; padding: 12px 20px; border: 0; cursor: pointer; font-family: inherit; }
   .btn-ghost.push-btn { background: transparent; border: 2px solid var(--green); }

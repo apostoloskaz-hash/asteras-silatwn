@@ -1,4 +1,4 @@
--- Push notifications: browser subscriptions, sent notifications, automatic match reminders.
+-- Push notifications: browser subscriptions and sent notifications.
 CREATE TABLE IF NOT EXISTS subscriptions (
   endpoint   TEXT PRIMARY KEY,
   p256dh     TEXT NOT NULL,
@@ -16,9 +16,4 @@ CREATE TABLE IF NOT EXISTS sends (
   gone       INTEGER NOT NULL DEFAULT 0,
   failed     INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS reminders (
-  match_key TEXT PRIMARY KEY,
-  status    TEXT NOT NULL,  -- 'sent' or 'skipped'
-  at        TEXT NOT NULL
 );

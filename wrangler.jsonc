@@ -18,9 +18,7 @@
   "send_email": [
     { "name": "EMAIL", "destination_address": "asterasneonsilaton@gmail.com" }
   ],
-  // Every 5 minutes: send the "match starts in 30 minutes" reminder when it is time (worker/push.js).
-  "triggers": { "crons": ["*/5 * * * *"] },
-  // Push notifications: subscribers, sent notifications, reminders already sent. Schema: migrations/0001_push.sql
+  // Push notifications: subscribers and sent notifications. Schema: migrations/0001_push.sql
   "d1_databases": [
     { "binding": "DB", "database_name": "asteras-push", "database_id": "905cfb53-3a41-411b-ab0e-287fbf8f2ec0", "migrations_dir": "migrations" }
   ],

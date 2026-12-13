@@ -1,13 +1,13 @@
 // Small Worker in front of the static site.
 // Static pages are served from ./dist as before; this script answers POST /api/contact
 // (the contact form, sent by email through Cloudflare Email Routing) and the push-notification
-// API /api/push/* (worker/push.js), and runs the match reminder (cron) and the notification sender (queue).
+// API /api/push/* (worker/push.js), and runs the notification sender (queue).
 //
 // Setup the club must do once in Cloudflare (see SETUP-GUIDE-GR.md, "Φόρμα επικοινωνίας"):
 //   1) Email Routing enabled for silatafc.gr
 //   2) asterasneonsilaton@gmail.com added and verified as a destination address
 
-import { handlePush, pushScheduled, pushQueue } from './push.js';
+import { handlePush, pushQueue } from './push.js';
 
 const TO = 'asterasneonsilaton@gmail.com';
 const FROM = { email: 'noreply@silatafc.gr', name: 'silatafc.gr' };
@@ -115,6 +115,5 @@ export default {
     return env.ASSETS.fetch(request);
   },
 
-  scheduled: pushScheduled,
   queue: pushQueue,
 };

@@ -4,5 +4,6 @@
   "website": "",
   "tier": "Μεγάλος χορηγός",
   "active": true,
-  "order": 100
+  "order": 100,
+  "colorTile": true
 }

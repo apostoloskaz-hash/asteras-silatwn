@@ -4,13 +4,14 @@
 // (new tab) automatically when the site is filled in /admin; without a site it is just a picture.
 // The white logos are made before each build by scripts/make-sponsor-mono.mjs. If a white copy
 // is missing (e.g. a logo that could not be read), the original logo is shown on a white tile.
+// "colorTile" (set in /admin) keeps a sponsor's own colours on a white tile on purpose.
 import { logoOf, monoOf } from '../lib/sponsors';
-interface Sponsor { id: string; data: { name: string; logo: string; website: string; tier: string; order: number } }
+interface Sponsor { id: string; data: { name: string; logo: string; website: string; tier: string; order: number; colorTile?: boolean } }
 interface Props { sponsors: Sponsor[]; }
 const { sponsors } = Astro.props;
 const sorted = [...sponsors].sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
 const toItem = (s: Sponsor) => {
-  const mono = monoOf(s.id, s.data.logo);
+  const mono = s.data.colorTile ? null : monoOf(s.id, s.data.logo);
   return { s, mono, src: mono ?? logoOf(s.id, s.data.logo) };
 };
 // Major sponsors ("Μεγάλος χορηγός") on top, big, with their own label; the rest below, all the same size.

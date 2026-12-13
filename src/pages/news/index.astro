@@ -1,9 +1,9 @@
 ---
-// News list: all published articles, oldest first.
+// News list: all published articles, newest first (same day: by file name, descending).
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 const news = (await getCollection('news', (n) => !n.data.draft)).sort(
-  (a, b) => a.data.date.getTime() - b.data.date.getTime(),
+  (a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id),
 );
 ---
 <Layout title="Νέα" description="Τα τελευταία νέα και οι ανακοινώσεις του Αστέρα Νέων Σιλάτων Χαλκιδικής.">

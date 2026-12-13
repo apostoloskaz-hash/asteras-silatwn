@@ -51,6 +51,7 @@ collections:
       - { label: Καταστήματα (προαιρετικά, φαίνονται κάτω από το λογότυπο), name: stores, widget: list, required: false, hint: "π.χ. Νέα Σύλατα" }
       - { label: Ενεργός (εμφανίζεται στο site), name: active, widget: boolean, default: true }
       - { label: Σειρά εμφάνισης (μικρότερο = πρώτο), name: order, widget: number, default: 100 }
+      - { label: 'Λογότυπο στα δικά του χρώματα (λευκό πλαίσιο)', name: colorTile, widget: boolean, default: false, required: false }
 
   # ---------- Advertising banners (side columns and center slider) ----------
   - name: banners

@@ -9,6 +9,7 @@
 //   2) asterasneonsilaton@gmail.com added and verified as a destination address
 
 import { handlePush, pushQueue, pushCron } from './push.js';
+import { isPageView, recordView } from './stats.js';
 
 const TO = 'asterasneonsilaton@gmail.com';
 const FROM = { email: 'noreply@silatafc.gr', name: 'silatafc.gr' };
@@ -102,7 +103,7 @@ function noindex(response) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const redirect = canonicalRedirect(url);
     if (redirect) return redirect;
@@ -113,7 +114,13 @@ export default {
       if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
       return handleContact(request, env);
     }
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    // Visitor counter for the admin page (worker/stats.js): only pages actually shown (200, HTML),
+    // not redirects. Runs after the response is sent, so it never slows the page down.
+    if (response.status === 200 && (response.headers.get('Content-Type') ?? '').includes('text/html') && isPageView(request, url, env)) {
+      ctx.waitUntil(recordView(request, url, env));
+    }
+    return response;
   },
 
   queue: pushQueue,

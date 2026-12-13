@@ -30,6 +30,14 @@
     .recent { list-style: none; padding: 0; margin: 0; font-size: .9rem; }
     .recent li { padding: 10px 0; border-top: 1px solid var(--line); }
     .recent li:first-child { border-top: 0; }
+    .recent li { display: flex; gap: 10px; align-items: flex-start; }
+    .recent li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .del { width: auto; margin: 0; padding: 8px 12px; font-size: .9rem; background: #fde8e7; color: var(--red); border-radius: 8px; }
+    .when { display: flex; gap: 8px; margin-top: 12px; }
+    .when label { flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 700; }
+    .when input { width: auto; margin: 0; }
+    .when label:has(input:checked) { border-color: var(--green); background: var(--soft); color: var(--dark); }
+    .alt { background: #fff; color: var(--green); border: 2px solid var(--green); padding: 12px; font-size: 1rem; }
     .pill { display: inline-block; background: var(--soft); color: var(--dark); border-radius: 999px; padding: 2px 10px; font-weight: 700; }
     a { color: var(--green); }
     [hidden] { display: none !important; }
@@ -61,8 +69,22 @@
         <textarea id="body" maxlength="240" placeholder="π.χ. ⚽ ΓΚΟΛ! Αστέρας 1–0, σκόρερ ο Σέρας στο 34′"></textarea>
         <label for="title">Τίτλος (προαιρετικό)</label>
         <input id="title" maxlength="80" placeholder="Αν το αφήσεις κενό: Αστέρας Νέων Σιλάτων" />
+        <div class="when" role="radiogroup" aria-label="Πότε">
+          <label><input type="radio" name="when" value="now" checked /> Τώρα</label>
+          <label><input type="radio" name="when" value="later" /> Αργότερα</label>
+        </div>
+        <div id="later-box" hidden>
+          <label for="send-at">Ημερομηνία και ώρα αποστολής</label>
+          <input id="send-at" type="datetime-local" />
+          <p class="meta">Φεύγει μόνη της την ώρα που θα βάλεις, ακόμα κι αν είναι κλειστό το κινητό σου (με απόκλιση έως 1 λεπτό).</p>
+        </div>
         <button id="send-btn">Αποστολή σε όλους</button>
         <div id="send-status"></div>
+      </section>
+
+      <section class="card">
+        <h2>Προγραμματισμένες</h2>
+        <ul class="recent" id="scheduled"></ul>
       </section>
 
       <section class="card">
@@ -87,22 +109,65 @@
       return data;
     }
 
+    const when = (iso) => new Date(iso).toLocaleString('el-GR', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const later = () => document.querySelector('input[name=when]:checked').value === 'later';
+    // datetime-local wants local time "YYYY-MM-DDTHH:MM".
+    const localInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
     async function load() {
       const info = await call('/api/push/admin/info');
       $('login').hidden = true; $('app').hidden = false;
       subscribers = info.subscribers;
       $('subs').textContent = subscribers;
+      $('scheduled').innerHTML = info.scheduled.length ? info.scheduled.map((r) =>
+        `<li><div><strong>🕒 ${when(r.send_at)}</strong><br><strong>${esc(r.title)}</strong><br>${esc(r.body)}</div><button class="del" data-kind="scheduled" data-id="${r.id}">Διαγραφή</button></li>`).join('')
+        : '<li class="meta">Καμία.</li>';
       $('recent').innerHTML = info.recent.length ? info.recent.map((r) =>
-        `<li><strong>${esc(r.title)}</strong><br>${esc(r.body)}<br><span class="meta">${new Date(r.created_at).toLocaleString('el-GR')} · έφτασε σε ${r.ok}/${r.total}${r.failed ? ` · δεν έφτασε σε ${r.failed}` : ''}</span></li>`).join('')
+        `<li><div><strong>${esc(r.title)}</strong><br>${esc(r.body)}<br><span class="meta">${when(r.created_at)} · έφτασε σε ${r.ok}/${r.total}${r.failed ? ` · δεν έφτασε σε ${r.failed}` : ''}</span></div><button class="del" data-kind="sent" data-id="${r.id}">Διαγραφή</button></li>`).join('')
         : '<li class="meta">Καμία ακόμα.</li>';
     }
 
     $('body').addEventListener('input', () => { $('count').textContent = `${$('body').value.length}/240`; });
 
+    document.querySelectorAll('input[name=when]').forEach((r) => r.addEventListener('change', () => {
+      $('later-box').hidden = !later();
+      $('send-btn').textContent = later() ? 'Προγραμματισμός' : 'Αποστολή σε όλους';
+      if (later() && !$('send-at').value) $('send-at').value = localInput(new Date(Date.now() + 3600000));
+      $('send-at').min = localInput(new Date());
+    }));
+
+    // Delete buttons in both lists.
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.del');
+      if (!btn) return;
+      const what = btn.dataset.kind === 'scheduled' ? 'Να ακυρωθεί αυτή η προγραμματισμένη ειδοποίηση;' : 'Να διαγραφεί από τη λίστα; (Όσοι την έλαβαν θα τη δουν ακόμα στο κινητό τους.)';
+      if (!confirm(what)) return;
+      btn.disabled = true;
+      try { await call('/api/push/admin/delete', { method: 'POST', body: JSON.stringify({ kind: btn.dataset.kind, id: Number(btn.dataset.id) }) }); await load(); }
+      catch (err) { alert('Δεν διαγράφηκε: ' + err.message); btn.disabled = false; }
+    });
+
     $('send-btn').addEventListener('click', async () => {
       const body = $('body').value.trim();
       const title = $('title').value.trim();
       if (!body) { status('send-status', 'Γράψε πρώτα το μήνυμα.', false); return; }
+      if (later()) {
+        const at = new Date($('send-at').value);
+        if (!$('send-at').value || Number.isNaN(at.getTime())) { status('send-status', 'Διάλεξε ημερομηνία και ώρα.', false); return; }
+        if (!confirm(`Προγραμματισμός για ${when(at)};\n\n${title || 'Αστέρας Νέων Σιλάτων'}\n${body}`)) return;
+        $('send-btn').disabled = true;
+        try {
+          await call('/api/push/admin/schedule', { method: 'POST', body: JSON.stringify({ title, body, url: '/', send_at: at.toISOString() }) });
+          status('send-status', `✅ Θα σταλεί ${when(at)}.`);
+          $('body').value = ''; $('title').value = ''; $('count').textContent = '0/240';
+          await load();
+        } catch (e) {
+          status('send-status', 'Δεν αποθηκεύτηκε: ' + esc(e.message), false);
+        } finally {
+          $('send-btn').disabled = false;
+        }
+        return;
+      }
       if (!confirm(`Αποστολή σε ${subscribers} συσκευές;\n\n${title || 'Αστέρας Νέων Σιλάτων'}\n${body}`)) return;
       $('send-btn').disabled = true;
       try {

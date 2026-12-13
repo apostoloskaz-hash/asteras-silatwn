@@ -8,6 +8,9 @@
 //          GET  /api/push/admin/info          subscriber count, recent sends
 //          POST /api/push/admin/send          send a notification to everyone
 //          GET  /api/push/admin/status?id=N   progress of a send
+//          POST /api/push/admin/schedule      save a notification for later ({ body, title, send_at })
+//          POST /api/push/admin/delete        delete a scheduled one or a past send ({ kind, id })
+// Cron (every minute, wrangler.jsonc): sends the scheduled notifications whose time has come.
 // Queue: each message sends to up to 40 subscribers (free plan: 50 outgoing requests per invocation).
 //
 // Bindings (wrangler.jsonc): DB (D1), PUSH_QUEUE (Queue), VAPID_PUBLIC_KEY, VAPID_SUBJECT (vars).
@@ -88,6 +91,17 @@ async function deliver(env, { sendId, from, to }) {
   await env.DB.batch(stmts);
 }
 
+/** Reads and checks the message fields the admin page sends. */
+function message(b) {
+  return {
+    title: String(b?.title ?? '').trim().slice(0, 80) || DEFAULT_TITLE,
+    body: String(b?.body ?? '').trim().slice(0, 240),
+    url: /^\/[^\s]*$/.test(b?.url ?? '') ? b.url : '/',
+  };
+}
+
+const MAX_AHEAD_MS = 90 * 24 * 3600 * 1000; // a scheduled notification may be up to 90 days ahead
+
 async function api(request, env, path) {
   const method = request.method;
   if (path === '/api/push/key' && method === 'GET') return json({ publicKey: env.VAPID_PUBLIC_KEY });
@@ -114,17 +128,40 @@ async function api(request, env, path) {
   if (path === '/api/push/admin/info' && method === 'GET') {
     const subscribers = (await env.DB.prepare('SELECT COUNT(*) AS n FROM subscriptions').first()).n;
     const { results: recent } = await env.DB.prepare(
-      'SELECT id, title, body, total, ok, gone, failed, created_at FROM sends ORDER BY id DESC LIMIT 10').all();
-    return json({ subscribers, recent });
+      'SELECT id, title, body, total, ok, gone, failed, created_at FROM sends ORDER BY id DESC LIMIT 20').all();
+    const { results: scheduled } = await env.DB.prepare(
+      'SELECT id, title, body, send_at FROM scheduled ORDER BY send_at').all();
+    return json({ subscribers, recent, scheduled });
   }
 
   if (path === '/api/push/admin/send' && method === 'POST') {
+    const msg = message(await readJson(request));
+    if (!msg.body) return json({ error: 'Γράψε μήνυμα.' }, 400);
+    return json(await startSend(env, msg));
+  }
+
+  if (path === '/api/push/admin/schedule' && method === 'POST') {
     const b = await readJson(request);
-    const title = String(b?.title ?? '').trim().slice(0, 80) || DEFAULT_TITLE;
-    const body = String(b?.body ?? '').trim().slice(0, 240);
-    const url = /^\/[^\s]*$/.test(b?.url ?? '') ? b.url : '/';
-    if (!body) return json({ error: 'Γράψε μήνυμα.' }, 400);
-    return json(await startSend(env, { title, body, url }));
+    const msg = message(b);
+    if (!msg.body) return json({ error: 'Γράψε μήνυμα.' }, 400);
+    const at = new Date(b?.send_at ?? '');
+    const now = Date.now();
+    if (Number.isNaN(at.getTime())) return json({ error: 'Διάλεξε ημερομηνία και ώρα.' }, 400);
+    if (at.getTime() < now + 60 * 1000) return json({ error: 'Η ώρα πρέπει να είναι στο μέλλον.' }, 400);
+    if (at.getTime() > now + MAX_AHEAD_MS) return json({ error: 'Μέχρι 90 μέρες μπροστά.' }, 400);
+    const row = await env.DB.prepare(
+      'INSERT INTO scheduled (title, body, url, send_at, created_at) VALUES (?, ?, ?, ?, ?) RETURNING id',
+    ).bind(msg.title, msg.body, msg.url, at.toISOString(), new Date().toISOString()).first();
+    return json({ id: row.id, send_at: at.toISOString() });
+  }
+
+  if (path === '/api/push/admin/delete' && method === 'POST') {
+    const b = await readJson(request);
+    const table = { scheduled: 'scheduled', sent: 'sends' }[b?.kind];
+    const id = Number(b?.id);
+    if (!table || !Number.isInteger(id)) return json({ error: 'Λάθος αίτημα.' }, 400);
+    await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    return json({ ok: true });
   }
 
   if (path === '/api/push/admin/status' && method === 'GET') {
@@ -152,4 +189,13 @@ export async function pushQueue(batch, env) {
     await deliver(env, msg.body);
     msg.ack();
   }
+}
+
+/** Cron (every minute): sends the scheduled notifications whose time has come. */
+export async function pushCron(env) {
+  const now = new Date().toISOString();
+  // Delete first and send what was deleted, so a notification never goes out twice.
+  const { results } = await env.DB.prepare(
+    'DELETE FROM scheduled WHERE send_at <= ? RETURNING title, body, url').bind(now).all();
+  for (const msg of results) await startSend(env, msg);
 }

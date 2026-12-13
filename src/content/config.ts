@@ -21,7 +21,9 @@ const sponsors = defineCollection({
     name: z.string(),
     logo: z.string(),
     website: z.string().url(),
-    tier: z.enum(['Μεγάλος χορηγός', 'Χορηγός']),
+    // Old names (before Dec 2026) are still accepted and read as the new ones.
+    tier: z.preprocess((v) => ({ 'Μεγάλος χορηγός': 'Μεγάλος υποστηρικτής', 'Χορηγός': 'Υποστηρικτής' })[v] ?? v,
+      z.enum(['Μεγάλος υποστηρικτής', 'Υποστηρικτής'])),
     active: z.boolean().default(true),
     order: z.number().default(100),
   }),

@@ -36,7 +36,7 @@ const centerBanners = (await getCollection('banners', (b) => b.data.active && b.
 const sponsors = await getCollection('sponsors', (s) => s.data.active);
 // Central slider = CMS banners first, then every sponsor's logo in its own colours (major sponsors first).
 const majorSponsors = [...sponsors].sort((a, b) =>
-  Number(b.data.tier === 'Μεγάλος χορηγός') - Number(a.data.tier === 'Μεγάλος χορηγός') || a.data.order - b.data.order);
+  Number(b.data.tier === 'Μεγάλος υποστηρικτής') - Number(a.data.tier === 'Μεγάλος υποστηρικτής') || a.data.order - b.data.order);
 const centerItems = [
   ...centerBanners.map((b) => ({ name: b.data.name, image: b.data.image, website: b.data.website })),
   ...majorSponsors.map((s) => ({ name: s.data.name, image: logoOf(s.id, s.data.logo), website: s.data.website, logo: true })),

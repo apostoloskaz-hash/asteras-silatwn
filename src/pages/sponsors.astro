@@ -7,12 +7,12 @@ import { logoOf } from '../lib/sponsors';
 const all = (await getCollection('sponsors', (s) => s.data.active))
   .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
 const sponsors = [
-  ...all.filter((s) => s.data.tier === 'Μεγάλος χορηγός'),
-  ...all.filter((s) => s.data.tier !== 'Μεγάλος χορηγός'),
+  ...all.filter((s) => s.data.tier === 'Μεγάλος υποστηρικτής'),
+  ...all.filter((s) => s.data.tier !== 'Μεγάλος υποστηρικτής'),
 ];
 ---
-<Layout title="Χορηγοί" description="Οι χορηγοί και οι υποστηρικτές του Αστέρα Νέων Σιλάτων. Ευχαριστούμε!">
-  <h1>Οι χορηγοί μας</h1>
+<Layout title="Υποστηρικτές" description="Οι υποστηρικτές του Αστέρα Νέων Σιλάτων. Ευχαριστούμε!">
+  <h1>Οι υποστηρικτές μας</h1>
   <p class="muted">Ευχαριστούμε όλους όσους στηρίζουν τον Αστέρα.</p>
   <div class="sponsor-cards">
     {sponsors.map((s) => (

@@ -21,7 +21,7 @@ import Layout from '../layouts/Layout.astro';
     <div id="ios-help" class="push-help" hidden>
       <h2>Σε iPhone: 3 βήματα</h2>
       <ol>
-        <li>Πάτα το κουμπί <strong>Κοινοποίηση</strong> <span aria-hidden="true">(το τετράγωνο με το βελάκι ↑)</span> κάτω ή πάνω στο Safari.</li>
+        <li id="ios-share-step">Πάτα το κουμπί <strong>Κοινοποίηση</strong> <span aria-hidden="true">(το τετράγωνο με το βελάκι ↑)</span>: στο <strong>Safari</strong> είναι κάτω (ή πάνω) στην οθόνη, στο <strong>Chrome</strong> είναι πάνω δεξιά, μέσα στη γραμμή διεύθυνσης.</li>
         <li>Διάλεξε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong> και πάτα <strong>Προσθήκη</strong>.</li>
         <li>Άνοιξε τον <strong>Αστέρα</strong> από το νέο εικονίδιο στην οθόνη σου, έλα ξανά σε αυτή τη σελίδα και πάτα <strong>«Θέλω να λαμβάνω ειδοποιήσεις»</strong>.</li>
       </ol>
@@ -44,6 +44,14 @@ import Layout from '../layouts/Layout.astro';
   const offBtn = document.getElementById('push-off') as HTMLButtonElement;
   const iosHelp = document.getElementById('ios-help')!;
   const deniedHelp = document.getElementById('denied-help')!;
+
+  // iPhone: show only the share-button hint of the browser in use (Chrome or Safari).
+  const shareStep = document.getElementById('ios-share-step');
+  if (shareStep && isIos) {
+    shareStep.innerHTML = /CriOS/.test(navigator.userAgent)
+      ? 'Στο Chrome, πάτα το κουμπί <strong>Κοινοποίηση</strong> (το τετράγωνο με το βελάκι ↑) <strong>πάνω δεξιά, μέσα στη γραμμή διεύθυνσης</strong>.'
+      : 'Στο Safari, πάτα το κουμπί <strong>Κοινοποίηση</strong> (το τετράγωνο με το βελάκι ↑) κάτω ή πάνω στην οθόνη.';
+  }
 
   function say(html: string) { stateEl.innerHTML = `<p>${html}</p>`; }
 

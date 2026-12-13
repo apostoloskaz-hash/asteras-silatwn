@@ -19,12 +19,8 @@ import Layout from '../layouts/Layout.astro';
 
     <!-- iPhone/iPad: notifications work only from the icon on the home screen (Apple rule). -->
     <div id="ios-help" class="push-help" hidden>
-      <h2>Σε iPhone: 3 βήματα</h2>
-      <ol>
-        <li id="ios-share-step">Πάτα το κουμπί <strong>Κοινοποίηση</strong> <span aria-hidden="true">(το τετράγωνο με το βελάκι ↑)</span>: στο <strong>Safari</strong> είναι κάτω (ή πάνω) στην οθόνη, στο <strong>Chrome</strong> είναι πάνω δεξιά, μέσα στη γραμμή διεύθυνσης.</li>
-        <li>Διάλεξε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong> και πάτα <strong>Προσθήκη</strong>.</li>
-        <li>Άνοιξε τον <strong>Αστέρα</strong> από το νέο εικονίδιο στην οθόνη σου, έλα ξανά σε αυτή τη σελίδα και πάτα <strong>«Θέλω να λαμβάνω ειδοποιήσεις»</strong>.</li>
-      </ol>
+      <p>Στο iPhone χρειάζεται μία φορά να βάλεις τον Αστέρα στην οθόνη σου. Σου δείχνουμε πού να πατήσεις:</p>
+      <button type="button" class="btn push-btn" id="ios-guide-btn" style="margin-top:10px">📲 Δείξε μου πώς</button>
     </div>
 
     <div id="denied-help" class="push-help" hidden>
@@ -45,19 +41,13 @@ import Layout from '../layouts/Layout.astro';
   const iosHelp = document.getElementById('ios-help')!;
   const deniedHelp = document.getElementById('denied-help')!;
 
-  // iPhone: show only the share-button hint of the browser in use (Chrome or Safari).
-  const shareStep = document.getElementById('ios-share-step');
-  if (shareStep && isIos) {
-    shareStep.innerHTML = /CriOS/.test(navigator.userAgent)
-      ? 'Στο Chrome, πάτα το κουμπί <strong>Κοινοποίηση</strong> (το τετράγωνο με το βελάκι ↑) <strong>πάνω δεξιά, μέσα στη γραμμή διεύθυνσης</strong>.'
-      : 'Στο Safari, πάτα το κουμπί <strong>Κοινοποίηση</strong> (το τετράγωνο με το βελάκι ↑) κάτω ή πάνω στην οθόνη.';
-  }
+  document.getElementById('ios-guide-btn')?.addEventListener('click', () => document.dispatchEvent(new Event('show-ios-guide')));
 
   function say(html: string) { stateEl.innerHTML = `<p>${html}</p>`; }
 
   async function render() {
     if (!pushSupported) {
-      if (isIos && !isStandalone) { say('Για να λαμβάνεις ειδοποιήσεις στο iPhone, πρόσθεσε πρώτα το site στην οθόνη σου:'); iosHelp.hidden = false; return; }
+      if (isIos && !isStandalone) { say('Για να λαμβάνεις ειδοποιήσεις στο iPhone, πρόσθεσε πρώτα το site στην οθόνη σου.'); iosHelp.hidden = false; return; }
       say('Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις. Δοκίμασε με Chrome, Firefox, Edge ή Safari (νέα έκδοση).');
       return;
     }

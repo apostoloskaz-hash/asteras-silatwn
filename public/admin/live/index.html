@@ -41,6 +41,15 @@
     .pill { display: inline-block; background: var(--soft); color: var(--dark); border-radius: 999px; padding: 2px 10px; font-weight: 700; }
     a { color: var(--green); }
     [hidden] { display: none !important; }
+    .big { display: flex; gap: 10px; }
+    .big div { flex: 1; background: var(--soft); border-radius: 10px; padding: 10px; text-align: center; }
+    .big b { display: block; font-size: 2rem; color: var(--dark); line-height: 1.1; }
+    .big span { font-size: .85rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 6px 4px; border-top: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+    td.n, th.n { text-align: right; }
+    details { margin-top: 10px; } summary { cursor: pointer; font-weight: 600; color: var(--green); }
   </style>
 </head>
 <body>
@@ -59,6 +68,18 @@
     </section>
 
     <div id="app" hidden>
+      <section class="card">
+        <h2>Επισκέψεις σήμερα <span class="count" id="stats-time"></span></h2>
+        <div class="big">
+          <div><b id="st-visitors">–</b><span>μοναδικοί επισκέπτες</span></div>
+          <div><b id="st-views">–</b><span>προβολές σελίδων</span></div>
+        </div>
+        <details open><summary>Ανά ώρα</summary><table id="st-hours"></table></details>
+        <details><summary>Σελίδες σήμερα</summary><table id="st-pages"></table></details>
+        <details><summary>Τελευταίες 14 μέρες</summary><table id="st-days"></table></details>
+        <p class="meta">Ανανεώνεται κάθε λεπτό. Μοναδικός επισκέπτης = ένα κινητό ή υπολογιστής μέσα στη μέρα.</p>
+      </section>
+
       <section class="card">
         <p style="margin:0"><span class="pill" id="subs">0</span> συσκευές έχουν ενεργές ειδοποιήσεις.</p>
       </section>
@@ -118,6 +139,7 @@
       const info = await call('/api/push/admin/info');
       $('login').hidden = true; $('app').hidden = false;
       subscribers = info.subscribers;
+      loadStats().catch(() => {});
       $('subs').textContent = subscribers;
       $('scheduled').innerHTML = info.scheduled.length ? info.scheduled.map((r) =>
         `<li><div><strong>🕒 ${when(r.send_at)}</strong><br><strong>${esc(r.title)}</strong><br>${esc(r.body)}</div><button class="del" data-kind="scheduled" data-id="${r.id}">Διαγραφή</button></li>`).join('')
@@ -126,6 +148,20 @@
         `<li><div><strong>${esc(r.title)}</strong><br>${esc(r.body)}<br><span class="meta">${when(r.created_at)} · έφτασε σε ${r.ok}/${r.total}${r.failed ? ` · δεν έφτασε σε ${r.failed}` : ''}</span></div><button class="del" data-kind="sent" data-id="${r.id}">Διαγραφή</button></li>`).join('')
         : '<li class="meta">Καμία ακόμα.</li>';
     }
+
+    async function loadStats() {
+      const st = await call('/api/push/admin/stats');
+      const sum = (k) => st.hours.reduce((a, r) => a + r[k], 0);
+      $('st-visitors').textContent = sum('visitors');
+      $('st-views').textContent = sum('views');
+      $('stats-time').textContent = new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+      const rows = (head, list, cells) => `<tr>${head.map((h, i) => `<th${i ? ' class="n"' : ''}>${h}</th>`).join('')}</tr>` +
+        (list.length ? list.map((r) => `<tr>${cells(r).map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') : '<tr><td class="meta">Τίποτα ακόμα.</td></tr>');
+      $('st-hours').innerHTML = rows(['Ώρα', 'Επισκέπτες', 'Προβολές'], [...st.hours].reverse(), (r) => [`${r.hour}:00`, r.visitors, r.views]);
+      $('st-pages').innerHTML = rows(['Σελίδα', 'Προβολές'], st.pages, (r) => [decodeURI(r.path), r.views]);
+      $('st-days').innerHTML = rows(['Μέρα', 'Επισκέπτες', 'Προβολές'], st.days, (r) => [new Date(r.day + 'T12:00').toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'numeric' }), r.visitors, r.views]);
+    }
+    setInterval(() => { if (!$('app').hidden && !document.hidden) loadStats().catch(() => {}); }, 60000);
 
     $('body').addEventListener('input', () => { $('count').textContent = `${$('body').value.length}/240`; });
 

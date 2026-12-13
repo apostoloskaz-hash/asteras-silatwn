@@ -9,6 +9,7 @@
 //          POST /api/push/admin/send          send a notification to everyone
 //          GET  /api/push/admin/status?id=N   progress of a send
 //          POST /api/push/admin/schedule      save a notification for later ({ body, title, send_at })
+//          GET  /api/push/admin/stats         visitors and page views (worker/stats.js)
 //          POST /api/push/admin/delete        delete a scheduled one or a past send ({ kind, id })
 // Cron (every minute, wrangler.jsonc): sends the scheduled notifications whose time has come.
 // Queue: each message sends to up to 40 subscribers (free plan: 50 outgoing requests per invocation).
@@ -17,6 +18,7 @@
 // Secrets (Cloudflare dashboard): VAPID_PRIVATE_KEY, ADMIN_PUSH_PASSWORD.
 
 import { sendPush } from './webpush.js';
+import { statsSummary } from './stats.js';
 
 const BATCH = 40;
 const DEFAULT_TITLE = 'Αστέρας Νέων Σιλάτων';
@@ -154,6 +156,8 @@ async function api(request, env, path) {
     ).bind(msg.title, msg.body, msg.url, at.toISOString(), new Date().toISOString()).first();
     return json({ id: row.id, send_at: at.toISOString() });
   }
+
+  if (path === '/api/push/admin/stats' && method === 'GET') return json(await statsSummary(env));
 
   if (path === '/api/push/admin/delete' && method === 'POST') {
     const b = await readJson(request);

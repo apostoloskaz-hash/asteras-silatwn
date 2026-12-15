@@ -1,7 +1,7 @@
 {
   "source": "ΕΠΣ Χαλκιδικής",
   "sourceUrl": "https://www.epshalkidikis.gr/results/display_schedule.php?league_id=113",
-  "lastUpdated": "2026-12-13T16:14:34.723Z",
+  "lastUpdated": "2026-12-15T10:52:55.018Z",
   "matches": [
     {
       "round": 7,
@@ -13,17 +13,6 @@
       "awayScore": null,
       "note": null,
       "field": "Βραστάμων"
-    },
-    {
-      "round": 7,
-      "date": "2026-11-29",
-      "time": "15:00",
-      "home": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
-      "away": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
-      "homeScore": null,
-      "awayScore": null,
-      "note": null,
-      "field": "Νέων Σιλάτων"
     },
     {
       "round": 9,
@@ -42,28 +31,6 @@
       "time": null,
       "home": "ΑΕ ΠΑΛΛΗΝΗΣ",
       "away": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
-      "homeScore": null,
-      "awayScore": null,
-      "note": null,
-      "field": null
-    },
-    {
-      "round": 7,
-      "date": null,
-      "time": null,
-      "home": "ΑΕ ΠΑΛΛΗΝΗΣ",
-      "away": "ΑΣ Ν. ΠΟΤΙΔΑΙΑΣ",
-      "homeScore": null,
-      "awayScore": null,
-      "note": null,
-      "field": null
-    },
-    {
-      "round": 8,
-      "date": null,
-      "time": null,
-      "home": "ΑΝΑΓΕΝΝΗΣΗ ΠΑΛΙΟΥΡΙΟY",
-      "away": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
       "homeScore": null,
       "awayScore": null,
       "note": null,

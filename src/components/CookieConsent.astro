@@ -1,15 +1,22 @@
 ---
-// Google Analytics 4 with a consent bar (EU law: analytics cookies only after the visitor says yes).
-// Nothing is loaded from Google until "Αποδοχή". The choice is kept for 12 months in localStorage;
-// the footer link "Cookies" opens the bar again. Only runs on silatafc.gr (not on preview links).
+// Google Analytics 4 with a consent screen (EU law: analytics cookies only after the visitor says yes).
+// On the first visit a card covers the page over a blurred background; "Αποδοχή" and "Απόρριψη" both open the
+// site (the page is never locked to a yes). Nothing is loaded from Google until "Αποδοχή".
+// The choice is kept for 12 months in localStorage; the footer link "Cookies" opens the card again. Only runs on silatafc.gr (not on preview links).
 // The site's own visitor counter (worker/stats.js, admin page) counts everyone without cookies.
+import club from '../data/club.json';
 const GA_ID = 'G-4RGLFML16G';
 ---
-<div class="cookie-bar" id="cookie-bar" role="dialog" aria-label="Cookies" hidden>
-  <p>🍪 Χρησιμοποιούμε cookies του Google Analytics για να μετράμε την επισκεψιμότητα του site. Τα δέχεσαι;</p>
-  <div class="cookie-actions">
-    <button type="button" class="cookie-no" id="cookie-no">Απόρριψη</button>
-    <button type="button" class="cookie-yes" id="cookie-yes">Αποδοχή</button>
+<div class="cookie-bar" id="cookie-bar" role="dialog" aria-modal="true" aria-labelledby="cookie-title" hidden>
+  <div class="cookie-card">
+    <img src={club.logo} alt="" width="96" height="96" />
+    <h2 id="cookie-title">🍪 Cookies</h2>
+    <p>Ο ιστότοπος χρησιμοποιεί cookies για στατιστικά.</p>
+    <div class="cookie-actions">
+      <button type="button" class="cookie-yes" id="cookie-yes">Αποδοχή</button>
+      <button type="button" class="cookie-no" id="cookie-no">Απόρριψη</button>
+    </div>
+    <p class="cookie-small">Μπορείτε να αλλάξετε την επιλογή σας όποτε θέλετε από το λινκ «Cookies» στο κάτω μέρος της σελίδας.</p>
   </div>
 </div>
 
@@ -53,36 +60,56 @@ const GA_ID = 'G-4RGLFML16G';
       });
     }
 
+    function show() {
+      bar.hidden = false;
+      document.documentElement.classList.add('cookie-open'); // stops the page behind from scrolling
+      document.getElementById('cookie-yes').focus();
+    }
+    function hide() {
+      bar.hidden = true;
+      document.documentElement.classList.remove('cookie-open');
+    }
+
     var choice = saved();
     if (choice === 'granted') loadGa();
-    else if (!choice && live) bar.hidden = false;
+    else if (!choice && live) show();
 
     document.getElementById('cookie-yes').addEventListener('click', function () {
-      save('granted'); bar.hidden = true; loadGa();
+      save('granted'); hide(); loadGa();
     });
     document.getElementById('cookie-no').addEventListener('click', function () {
       var wasOn = saved() === 'granted';
-      save('denied'); bar.hidden = true; removeGaCookies();
+      save('denied'); hide(); removeGaCookies();
       if (wasOn) location.reload(); // stop Analytics that is already running on this page
     });
     document.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('[data-cookie-settings]')) { e.preventDefault(); bar.hidden = false; }
+      if (e.target.closest && e.target.closest('[data-cookie-settings]')) { e.preventDefault(); show(); }
     });
   })();
 </script>
 
 <style>
   .cookie-bar {
-    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 900;
-    max-width: 640px; margin: 0 auto; background: #fff; color: #161a17;
-    border: 2px solid var(--green, #1b7a3e); border-radius: 12px; padding: 12px 14px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(8, 30, 16, .45);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
   .cookie-bar[hidden] { display: none; }
-  .cookie-bar p { margin: 0; flex: 1 1 260px; font-size: .92rem; line-height: 1.4; }
-  .cookie-actions { display: flex; gap: 8px; margin-left: auto; }
-  .cookie-actions button { font: inherit; font-weight: 800; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
-  .cookie-yes { background: var(--green, #1b7a3e); color: #fff; border: 0; }
-  .cookie-no { background: #fff; color: var(--green-dark, #0c3b1d); border: 2px solid #cfd8d2; }
+  :global(html.cookie-open), :global(html.cookie-open body) { overflow: hidden; }
+  .cookie-card {
+    width: 100%; max-width: 420px; max-height: calc(100vh - 32px); overflow: auto;
+    background: #fff; color: #161a17; border-radius: 18px; padding: 24px 20px 18px;
+    text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+    border-top: 6px solid var(--green, #1b7a3e);
+  }
+  .cookie-card img { display: block; margin: 0 auto; width: 84px; height: 84px; object-fit: contain; }
+  .cookie-card h2 { display: block; margin: 8px 0 8px; padding: 0; font-size: 1.4rem; color: var(--green-dark, #0c3b1d); }
+  .cookie-card h2::before, .cookie-card h2::after { content: none; display: none; }
+  .cookie-card p { margin: 0 0 16px; line-height: 1.5; }
+  .cookie-actions { display: flex; flex-direction: column; gap: 10px; }
+  .cookie-actions button { font: inherit; font-size: 1.05rem; font-weight: 800; border-radius: 12px; padding: 14px; cursor: pointer; width: 100%; }
+  .cookie-yes { background: var(--green, #1b7a3e); color: #fff; border: 2px solid var(--green, #1b7a3e); }
+  .cookie-no { background: #fff; color: var(--green-dark, #0c3b1d); border: 2px solid #b9c7be; }
+  .cookie-card .cookie-small { margin: 14px 0 0; font-size: .8rem; color: #5d6a61; }
 </style>

@@ -126,3 +126,7 @@
 **Κωδικός του admin:** είναι το secret `ADMIN_PUSH_PASSWORD` του Worker. Για να τον αλλάξεις: Cloudflare → **Workers & Pages** → **asteras-silatwn** → **Settings** → **Variables and Secrets** → `ADMIN_PUSH_PASSWORD` → **Edit**. Μην αγγίξεις το `VAPID_PRIVATE_KEY`: αν αλλάξει, όλοι οι συνδρομητές πρέπει να ξαναγραφτούν.
 
 **Τι χρησιμοποιεί (όλα δωρεάν στο Cloudflare):** βάση D1 `asteras-push` (συνδρομητές, αποστολές και προγραμματισμένες), ουρά `asteras-push` (αποστολή σε ομάδες των 40) και ένα cron κάθε λεπτό που στέλνει τις προγραμματισμένες. Ο κώδικας είναι στο `worker/push.js` και στο `src/scripts/push.ts`, και η δομή της βάσης στο `migrations/`.
+
+## Google Analytics
+
+Το site έχει Google Analytics 4 (κωδικός **G-4RGLFML16G**, λογαριασμός «Αστέρας Νέων Σιλάτων» στο analytics.google.com). Φορτώνει μόνο αν ο επισκέπτης πατήσει **«Αποδοχή»** στην μπάρα cookies (νόμος της ΕΕ). Η επιλογή μένει για 12 μήνες. Το λινκ **«Cookies»** στο κάτω μέρος κάθε σελίδας ξανανοίγει την μπάρα. Γι' αυτό το Google δείχνει λιγότερους επισκέπτες από τον μετρητή στο `/admin/live/`, που μετράει όλους χωρίς cookies. Κώδικας: `src/components/CookieConsent.astro`.

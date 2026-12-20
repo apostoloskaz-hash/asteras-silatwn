@@ -6,6 +6,7 @@ import club from '../data/club.json';
 import { getCollection } from 'astro:content';
 import SponsorGrid from '../components/SponsorGrid.astro';
 import IosInstallGuide from '../components/IosInstallGuide.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 
 // SEO: every page gets a title, a description, a canonical link to https://silatafc.gr and a share image.
 // fullTitle: use the title as-is (the home page), instead of "<title> | <club name>".
@@ -229,7 +230,7 @@ const KAZAWORKS_URL = 'https://claude.ai/artifact/XcDazLJR6W1AziN4KfvFMe';
         </div>
       </div>
       <div class="wrap footer-bottom">
-        <p>© {new Date().getFullYear()} {club.name}</p>
+        <p>© {new Date().getFullYear()} {club.name} · <a href="#" data-cookie-settings>Cookies</a></p>
         <p class="made-by">
           Κατασκευή ιστοσελίδας:
           <a class="kazaworks" href={KAZAWORKS_URL} target="_blank" rel="noopener" aria-label="Kazaworks">KAZAWORKS</a>
@@ -237,5 +238,6 @@ const KAZAWORKS_URL = 'https://claude.ai/artifact/XcDazLJR6W1AziN4KfvFMe';
       </div>
     </footer>
     <IosInstallGuide />
+    <CookieConsent />
   </body>
 </html>

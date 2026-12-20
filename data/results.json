@@ -1,7 +1,7 @@
 {
   "source": "ΕΠΣ Χαλκιδικής",
   "sourceUrl": "https://www.epshalkidikis.gr/results/display_schedule.php?league_id=113",
-  "lastUpdated": "2026-12-18T12:35:08.768Z",
+  "lastUpdated": "2026-12-20T17:15:30.921Z",
   "matches": [
     {
       "round": 1,
@@ -277,6 +277,17 @@
       "awayScore": 1,
       "note": null,
       "field": "Νέων Συλλάτων"
+    },
+    {
+      "round": 9,
+      "date": "2026-12-20",
+      "time": "15:00",
+      "home": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
+      "away": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
+      "homeScore": 3,
+      "awayScore": 3,
+      "note": null,
+      "field": "Βραστάμων"
     }
   ]
 }

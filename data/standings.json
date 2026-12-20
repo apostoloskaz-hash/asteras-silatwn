@@ -1,7 +1,7 @@
 {
   "source": "ΕΠΣ Χαλκιδικής",
   "sourceUrl": "https://www.epshalkidikis.gr/results/display_ranking.php?league_id=113",
-  "lastUpdated": "2026-12-18T12:35:08.768Z",
+  "lastUpdated": "2026-12-20T17:15:30.920Z",
   "rows": [
     {
       "pos": 1,
@@ -30,25 +30,25 @@
     {
       "pos": 3,
       "team": "ΑΣΤΕΡΑΣ ΝΕΩΝ ΣΙΛΑΤΩΝ 2026",
-      "points": 14,
-      "played": 7,
+      "points": 15,
+      "played": 8,
       "won": 4,
-      "drawn": 2,
+      "drawn": 3,
       "lost": 1,
-      "gf": 14,
-      "ga": 7,
+      "gf": 17,
+      "ga": 10,
       "gd": 7
     },
     {
       "pos": 4,
       "team": "ΕΛΠΙΣ ΒΡΑΣΤΑΜΩΝ 2026",
-      "points": 12,
-      "played": 6,
+      "points": 13,
+      "played": 7,
       "won": 4,
-      "drawn": 0,
+      "drawn": 1,
       "lost": 2,
-      "gf": 15,
-      "ga": 6,
+      "gf": 18,
+      "ga": 9,
       "gd": 9
     },
     {

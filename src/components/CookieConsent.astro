@@ -1,7 +1,7 @@
 ---
 // Google Analytics 4 with a consent screen (EU law: analytics cookies only after the visitor says yes).
-// On the first visit a card covers the page over a blurred background; "Ναι" and "Όχι" both open the
-// site (the page is never locked to a yes). Nothing is loaded from Google until "Ναι, βοηθάω".
+// On the first visit a card covers the page over a blurred background; "Αποδοχή" and "Απόρριψη" both open the
+// site (the page is never locked to a yes). Nothing is loaded from Google until "Αποδοχή".
 // The choice is kept for 12 months in localStorage; the footer link "Cookies" opens the card again. Only runs on silatafc.gr (not on preview links).
 // The site's own visitor counter (worker/stats.js, admin page) counts everyone without cookies.
 import club from '../data/club.json';
@@ -10,13 +10,13 @@ const GA_ID = 'G-4RGLFML16G';
 <div class="cookie-bar" id="cookie-bar" role="dialog" aria-modal="true" aria-labelledby="cookie-title" hidden>
   <div class="cookie-card">
     <img src={club.logo} alt="" width="96" height="96" />
-    <h2 id="cookie-title">⭐ Βοήθησε τον Αστέρα!</h2>
-    <p>Μετράμε ανώνυμα τις επισκέψεις στο site (cookies του Google Analytics), για να δείχνουμε στους υποστηρικτές μας πόσοι μας ακολουθούν. Αυτό βοηθάει την ομάδα να βρίσκει στήριξη.</p>
+    <h2 id="cookie-title">🍪 Cookies</h2>
+    <p>Ο ιστότοπος χρησιμοποιεί cookies για στατιστικά επισκεψιμότητας (Google Analytics), ώστε να βελτιώνουμε την εμπειρία σας.</p>
     <div class="cookie-actions">
-      <button type="button" class="cookie-yes" id="cookie-yes">Ναι, βοηθάω 💚</button>
-      <button type="button" class="cookie-no" id="cookie-no">Όχι, ευχαριστώ</button>
+      <button type="button" class="cookie-yes" id="cookie-yes">Αποδοχή</button>
+      <button type="button" class="cookie-no" id="cookie-no">Απόρριψη</button>
     </div>
-    <p class="cookie-small">Όποια κι αν είναι η επιλογή σου, το site ανοίγει κανονικά. Την αλλάζεις όποτε θέλεις από το λινκ «Cookies» στο κάτω μέρος της σελίδας.</p>
+    <p class="cookie-small">Μπορείτε να αλλάξετε την επιλογή σας όποτε θέλετε από το λινκ «Cookies» στο κάτω μέρος της σελίδας.</p>
   </div>
 </div>
 

@@ -2,15 +2,19 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+// The CMS saves an optional field left blank as '' (empty text). Read that as "not filled in",
+// so a blank field never breaks the site build.
+const blank = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
+
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    cover: z.string().optional(),
+    cover: z.preprocess(blank, z.string().optional()),
     summary: z.string().default(''),
-    youtube: z.string().optional(), // YouTube video ID only, e.g. dQw4w9WgXcQ
-    facebookVideo: z.string().url().optional(), // full link of a public Facebook video or reel
+    youtube: z.preprocess(blank, z.string().optional()), // YouTube video ID only, e.g. dQw4w9WgXcQ
+    facebookVideo: z.preprocess(blank, z.string().url().optional()), // full link of a public Facebook video or reel
     draft: z.boolean().default(false),
   }),
 });
@@ -61,7 +65,7 @@ const gallery = defineCollection({
   schema: z.object({
     image: z.string(),
     caption: z.string().default(''),
-    date: z.coerce.date().optional(),
+    date: z.preprocess(blank, z.coerce.date().optional()),
     active: z.boolean().default(true),
     order: z.number().default(100),
   }),

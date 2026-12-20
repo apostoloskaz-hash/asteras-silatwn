@@ -26,7 +26,7 @@ collections:
       - { label: Τίτλος, name: title, widget: string }
       - { label: Ημερομηνία, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false }
       - { label: Σύνοψη (1-2 προτάσεις), name: summary, widget: text, required: false }
-      - { label: Εικόνα εξωφύλλου, name: cover, widget: image, required: false, media_folder: public/images/news, public_folder: /images/news }
+      - { label: Εικόνα εξωφύλλου, name: cover, widget: image, required: false, media_folder: /public/images/news, public_folder: /images/news }
       - { label: Κωδικός YouTube (μόνο το ID, π.χ. dQw4w9WgXcQ), name: youtube, widget: string, required: false }
       - { label: Βίντεο Facebook (όλος ο σύνδεσμος του reel ή του βίντεο), name: facebookVideo, widget: string, required: false }
       - { label: Πρόχειρο (δεν δημοσιεύεται), name: draft, widget: boolean, default: false }
@@ -42,7 +42,7 @@ collections:
     format: json
     fields:
       - { label: Όνομα υποστηρικτή, name: name, widget: string }
-      - { label: Λογότυπο, name: logo, widget: image, media_folder: public/images/sponsors, public_folder: /images/sponsors }
+      - { label: Λογότυπο, name: logo, widget: image, media_folder: /public/images/sponsors, public_folder: /images/sponsors }
       - { label: Ιστότοπος (link), name: website, widget: string, required: false, hint: "π.χ. www.site.gr — με κλικ στο λογότυπο ανοίγει σε νέα καρτέλα. Κενό = χωρίς link." }
       - label: Κατηγορία
         name: tier
@@ -63,7 +63,7 @@ collections:
     format: json
     fields:
       - { label: Όνομα (για εσάς), name: name, widget: string }
-      - { label: Εικόνα banner, name: image, widget: image, media_folder: public/images/banners, public_folder: /images/banners }
+      - { label: Εικόνα banner, name: image, widget: image, media_folder: /public/images/banners, public_folder: /images/banners }
       - { label: Ιστότοπος υποστηρικτή (link), name: website, widget: string, required: false, hint: "π.χ. www.site.gr — ανοίγει σε νέα καρτέλα. Κενό = χωρίς link." }
       - label: Θέση
         name: position
@@ -81,7 +81,7 @@ collections:
     extension: json
     format: json
     fields:
-      - { label: Φωτογραφία, name: image, widget: image, media_folder: public/images/gallery, public_folder: /images/gallery }
+      - { label: Φωτογραφία, name: image, widget: image, media_folder: /public/images/gallery, public_folder: /images/gallery }
       - { label: Λεζάντα (προαιρετικό), name: caption, widget: string, required: false }
       - { label: Ημερομηνία, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false, required: false }
       - { label: Ενεργή (εμφανίζεται στο site), name: active, widget: boolean, default: true }
@@ -119,7 +119,7 @@ collections:
         label: Τελευταία ανάρτηση Facebook
         file: src/data/facebook-latest.json
         fields:
-          - { label: Εικόνα ανάρτησης, name: image, widget: image, required: false, media_folder: public/images/facebook, public_folder: /images/facebook }
+          - { label: Εικόνα ανάρτησης, name: image, widget: image, required: false, media_folder: /public/images/facebook, public_folder: /images/facebook }
           - { label: Λεζάντα (σύντομη περιγραφή), name: caption, widget: text, required: false }
           - { label: Σύνδεσμος ανάρτησης (link από Facebook), name: postUrl, widget: string, required: false }
           - { label: Ημερομηνία ανάρτησης, name: date, widget: datetime, date_format: YYYY-MM-DD, time_format: false, required: false }

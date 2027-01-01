@@ -85,6 +85,8 @@
         <details open><summary>Ανά ώρα</summary><table id="st-hours"></table></details>
         <details><summary>Σελίδες σήμερα</summary><table id="st-pages"></table></details>
         <details><summary>Τελευταίες 14 μέρες</summary><table id="st-days"></table></details>
+        <details><summary>Από πού ανοίγουν (εφαρμογή / browser)</summary><table id="st-apps"></table>
+          <p class="meta">Μοναδικοί επισκέπτες. Όσοι ανοίγουν από Facebook, Instagram, Messenger ή Viber δεν μπορούν να λάβουν ειδοποιήσεις εκεί: το site τούς ζητά να το ανοίξουν στο Chrome ή στο Safari.</p></details>
         <p class="meta">Ανανεώνεται κάθε λεπτό. Μοναδικός επισκέπτης = ένα κινητό ή υπολογιστής μέσα στη μέρα.</p>
       </section>
 
@@ -227,6 +229,7 @@
         (list.length ? list.map((r) => `<tr>${cells(r).map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') : '<tr><td class="meta">Τίποτα ακόμα.</td></tr>');
       $('st-hours').innerHTML = rows(['Ώρα', 'Επισκέπτες', 'Προβολές'], [...st.hours].reverse(), (r) => [`${r.hour}:00`, r.visitors, r.views]);
       $('st-pages').innerHTML = rows(['Σελίδα', 'Προβολές'], st.pages, (r) => [decodeURI(r.path), r.views]);
+      $('st-apps').innerHTML = rows(['Άνοιγμα από', 'Σήμερα', '14 μέρες'], st.apps || [], (r) => [r.app, r.today, r.days14]);
       $('st-days').innerHTML = rows(['Μέρα', 'Επισκέπτες', 'Προβολές'], st.days, (r) => [new Date(r.day + 'T12:00').toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'numeric' }), r.visitors, r.views]);
     }
     setInterval(() => { if (!$('app').hidden && !document.hidden) loadStats().catch(() => {}); }, 60000);

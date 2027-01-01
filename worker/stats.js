@@ -7,6 +7,22 @@
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|curl|wget|python|headless|lighthouse|monitor/i;
 
+/** The app or browser the page was opened in. Facebook & co. cannot receive notifications. */
+export function appOf(ua = '') {
+  if (/Instagram/i.test(ua)) return 'Instagram';
+  if (/FBAN\/Messenger|MessengerForiOS|MessengerLite/i.test(ua)) return 'Messenger';
+  if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return 'Facebook';
+  if (/Viber/i.test(ua)) return 'Viber';
+  if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) return 'TikTok';
+  if (/Android/i.test(ua) && /; wv\)/.test(ua)) return 'Άλλη εφαρμογή';
+  if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';
+  if (/Edg(A|iOS)?\//.test(ua)) return 'Edge';
+  if (/Firefox|FxiOS/.test(ua)) return 'Firefox';
+  if (/CriOS|Chrome\//.test(ua)) return 'Chrome';
+  if (/Safari\//.test(ua)) return 'Safari';
+  return 'Άλλο';
+}
+
 /** Athens local time as "YYYY-MM-DDTHH". */
 function athensHour(date = new Date()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
@@ -41,7 +57,8 @@ export async function recordView(request, url, env) {
     const vid = (await sha256Hex(`${day}|${ip}|${request.headers.get('User-Agent') ?? ''}|${env.VAPID_PRIVATE_KEY}`)).slice(0, 20);
     await env.DB.batch([
       env.DB.prepare('INSERT INTO page_views (hour, path, n) VALUES (?, ?, 1) ON CONFLICT(hour, path) DO UPDATE SET n = n + 1').bind(hour, path),
-      env.DB.prepare('INSERT OR IGNORE INTO visitors (day, vid, hour) VALUES (?, ?, ?)').bind(day, vid, hour),
+      env.DB.prepare('INSERT OR IGNORE INTO visitors (day, vid, hour, app) VALUES (?, ?, ?, ?)')
+        .bind(day, vid, hour, appOf(request.headers.get('User-Agent') ?? '')),
     ]);
   } catch (err) {
     console.log('stats error', String(err));
@@ -53,12 +70,14 @@ export async function statsSummary(env) {
   const now = athensHour();
   const today = now.slice(0, 10);
   const since = athensHour(new Date(Date.now() - 13 * 24 * 3600 * 1000)).slice(0, 10);
-  const [hours, uhours, pages, days, udays] = await env.DB.batch([
+  const [hours, uhours, pages, days, udays, apps] = await env.DB.batch([
     env.DB.prepare('SELECT substr(hour, 12, 2) AS h, SUM(n) AS views FROM page_views WHERE hour >= ? GROUP BY hour ORDER BY hour').bind(today),
     env.DB.prepare('SELECT substr(hour, 12, 2) AS h, COUNT(*) AS visitors FROM visitors WHERE day = ? GROUP BY hour').bind(today),
     env.DB.prepare('SELECT path, SUM(n) AS views FROM page_views WHERE hour >= ? GROUP BY path ORDER BY views DESC LIMIT 10').bind(today),
     env.DB.prepare('SELECT substr(hour, 1, 10) AS day, SUM(n) AS views FROM page_views WHERE hour >= ? GROUP BY day ORDER BY day DESC').bind(since),
     env.DB.prepare('SELECT day, COUNT(*) AS visitors FROM visitors WHERE day >= ? GROUP BY day').bind(since),
+    env.DB.prepare(`SELECT app, SUM(day = ?) AS today, COUNT(*) AS days14 FROM visitors
+      WHERE day >= ? AND app IS NOT NULL GROUP BY app ORDER BY days14 DESC`).bind(today, since),
   ]);
   const uh = Object.fromEntries(uhours.results.map((r) => [r.h, r.visitors]));
   const ud = Object.fromEntries(udays.results.map((r) => [r.day, r.visitors]));
@@ -66,6 +85,7 @@ export async function statsSummary(env) {
     today,
     hours: hours.results.map((r) => ({ hour: r.h, views: r.views, visitors: uh[r.h] ?? 0 })),
     pages: pages.results,
+    apps: apps.results,
     days: days.results.map((r) => ({ day: r.day, views: r.views, visitors: ud[r.day] ?? 0 })),
   };
 }

@@ -1,0 +1,51 @@
+---
+// Facebook / Instagram / Messenger browser: notifications cannot work inside these apps, so this window
+// shows where to open the site in the phone's real browser (menu ⋯ / ⋮ at the top right).
+// Open it with: document.dispatchEvent(new Event('show-inapp-guide'))
+---
+<div class="inapp-guide" id="inapp-guide" hidden role="dialog" aria-modal="true" aria-labelledby="inapp-title">
+  <div class="inapp-card">
+    <button type="button" class="inapp-x" id="inapp-x" aria-label="Κλείσιμο">✕</button>
+    <h2 id="inapp-title">Άνοιξε τον Αστέρα στο <span class="inapp-browser">Chrome</span></h2>
+    <p>Μέσα στο <strong class="inapp-app">Facebook</strong> δεν μπορούν να έρθουν ειδοποιήσεις. Άνοιξε το site στο <span class="inapp-browser">Chrome</span>:</p>
+    <ol>
+      <li>Πάτα <strong class="inapp-dots">⋯</strong> πάνω δεξιά (εκεί που δείχνει το βελάκι)</li>
+      <li>Διάλεξε <strong>«Άνοιγμα σε εξωτερικό πρόγραμμα περιήγησης»</strong> <span class="inapp-hint">(ή «Άνοιγμα στο <span class="inapp-browser">Chrome</span>»)</span></li>
+      <li>Εκεί πάτα <strong>«Ναι, θέλω»</strong> για τις ειδοποιήσεις</li>
+    </ol>
+    <button type="button" class="inapp-ok" id="inapp-ok">Εντάξει</button>
+  </div>
+  <div class="inapp-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor"><path d="M11 4h2v12l4.5-4.5 1.4 1.4L12 19.8l-6.9-6.9 1.4-1.4L11 16z" /></svg>
+  </div>
+</div>
+
+<script>
+  import { inAppName, realBrowser, isAndroid } from '../scripts/push';
+  const guide = document.getElementById('inapp-guide');
+  if (guide) {
+    guide.querySelectorAll('.inapp-browser').forEach((el) => { el.textContent = realBrowser; });
+    guide.querySelectorAll('.inapp-app').forEach((el) => { el.textContent = inAppName && inAppName !== 'εφαρμογή' ? inAppName : 'αυτή την εφαρμογή'; });
+    guide.querySelectorAll('.inapp-dots').forEach((el) => { el.textContent = isAndroid ? '⋮' : '⋯'; });
+    const close = () => { guide.hidden = true; };
+    document.addEventListener('show-inapp-guide', () => { guide.hidden = false; });
+    document.getElementById('inapp-x')?.addEventListener('click', close);
+    document.getElementById('inapp-ok')?.addEventListener('click', close);
+  }
+</script>
+
+<style>
+  .inapp-guide { position: fixed; inset: 0; z-index: 1100; background: rgba(8, 28, 15, .72); display: flex; align-items: center; justify-content: center; padding: 64px 16px 24px; }
+  .inapp-guide[hidden] { display: none; }
+  .inapp-card { position: relative; background: var(--white, #fff); border-radius: 16px; padding: 18px 16px 14px; max-width: 360px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.35); font-size: .95rem; }
+  .inapp-card h2 { display: block; font-size: 1.1rem; margin: 0 24px 8px 0; padding: 0; }
+  .inapp-card h2::before { display: none; }
+  .inapp-card p { margin: 0 0 10px; }
+  .inapp-card ol { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 8px; line-height: 1.45; }
+  .inapp-hint { color: var(--muted, #5d6a61); font-size: .85rem; }
+  .inapp-ok { width: 100%; background: var(--green, #1b7a3e); color: #fff; border: 0; border-radius: 10px; padding: 12px; font: inherit; font-weight: 800; cursor: pointer; }
+  .inapp-x { position: absolute; top: 8px; right: 8px; background: none; border: 0; font-size: 1.2rem; color: var(--muted, #5d6a61); padding: 6px 10px; cursor: pointer; }
+  .inapp-arrow { position: fixed; top: 6px; right: 14px; color: #fff; transform: rotate(180deg); filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); animation: inapp-bounce 1s ease-in-out infinite; }
+  @keyframes inapp-bounce { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+  @media (prefers-reduced-motion: reduce) { .inapp-arrow { animation: none; } }
+</style>

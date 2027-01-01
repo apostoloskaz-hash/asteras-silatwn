@@ -1,0 +1,89 @@
+---
+// "Do you want goal and score notifications?" window in the middle of the page (page blurred behind,
+// never locked: "Όχι τώρα" just closes it). Shown once, a few seconds after the page opens and after
+// the cookie window is answered; after "Όχι τώρα" it comes back in 14 days. Not shown to devices that
+// already get notifications or blocked them. Logic shared with the top bar: src/scripts/push.ts.
+---
+<div class="push-prompt" id="push-prompt" role="dialog" aria-modal="true" aria-labelledby="push-prompt-title" hidden>
+  <div class="push-prompt-card">
+    <div class="push-prompt-icon" aria-hidden="true">⚽🔔</div>
+    <h2 id="push-prompt-title">Θες να μαθαίνεις πρώτος γκολ και αποτελέσματα;</h2>
+    <p id="push-prompt-text">Ειδοποίηση στο κινητό για κάθε αγώνα, σκορ και ανακοίνωση του Αστέρα. Χωρίς email, χωρίς λογαριασμό.</p>
+    <div class="push-prompt-actions">
+      <button type="button" class="push-prompt-yes" id="push-prompt-yes">Ναι!</button>
+      <button type="button" class="push-prompt-no" id="push-prompt-no">Όχι τώρα</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { canOffer, startSignup, inAppName, realBrowser } from '../scripts/push';
+  const KEY = 'pushPromptAt';
+  const AGAIN = 14 * 864e5;
+  const box = document.getElementById('push-prompt');
+  const yes = document.getElementById('push-prompt-yes') as HTMLButtonElement | null;
+  const text = document.getElementById('push-prompt-text');
+  const skip = location.pathname.startsWith('/notifications') || Date.now() - Number(localStorage.getItem(KEY) || 0) < AGAIN;
+
+  const open = () => { if (box) { box.hidden = false; document.documentElement.classList.add('push-prompt-open'); yes?.focus(); } };
+  const close = () => { if (box) { box.hidden = true; document.documentElement.classList.remove('push-prompt-open'); } };
+
+  if (box && yes && !skip) {
+    if (inAppName) {
+      if (text) text.textContent = `Μέσα στο ${inAppName === 'εφαρμογή' ? 'αυτή την εφαρμογή' : inAppName} δεν γίνεται. Άνοιξε το site στο ${realBrowser} και πάτα «Ναι, θέλω».`;
+      yes.textContent = `Άνοιγμα στο ${realBrowser}`;
+    }
+    // Waits for the cookie window to be answered, so the two never stack.
+    const whenFree = () => new Promise<void>((resolve) => {
+      if (!document.documentElement.classList.contains('cookie-open')) return resolve();
+      document.addEventListener('cookie-choice', () => setTimeout(resolve, 1200), { once: true });
+    });
+    setTimeout(async () => {
+      await whenFree();
+      if (await canOffer().catch(() => false)) open();
+    }, 4000);
+
+    yes.addEventListener('click', async () => {
+      localStorage.setItem(KEY, String(Date.now()));
+      yes.disabled = true;
+      const r = await startSignup();
+      yes.disabled = false;
+      if (r === 'ok') {
+        document.getElementById('push-bar')?.setAttribute('hidden', '');
+        if (text) text.textContent = '✅ Έτοιμο! Θα λαμβάνεις τις ειδοποιήσεις του Αστέρα.';
+        yes.hidden = true;
+        setTimeout(close, 2500);
+      } else if (r === 'error') {
+        if (text) text.textContent = '⚠️ Κάτι πήγε στραβά. Δοκίμασε ξανά.';
+      } else {
+        close();
+      }
+    });
+    document.getElementById('push-prompt-no')?.addEventListener('click', () => {
+      localStorage.setItem(KEY, String(Date.now()));
+      close();
+    });
+  }
+</script>
+
+<style>
+  .push-prompt {
+    position: fixed; inset: 0; z-index: 950; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(8, 30, 16, .45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .push-prompt[hidden] { display: none; }
+  :global(html.push-prompt-open), :global(html.push-prompt-open body) { overflow: hidden; }
+  .push-prompt-card {
+    width: 100%; max-width: 400px; background: #fff; color: #161a17; border-radius: 18px; padding: 24px 20px 18px;
+    text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); border-top: 6px solid var(--green, #1b7a3e);
+  }
+  .push-prompt-icon { font-size: 2.4rem; line-height: 1; }
+  .push-prompt-card h2 { display: block; margin: 10px 0 8px; padding: 0; font-size: 1.35rem; color: var(--green-dark, #0c3b1d); }
+  .push-prompt-card h2::before, .push-prompt-card h2::after { content: none; display: none; }
+  .push-prompt-card p { margin: 0 0 16px; line-height: 1.5; }
+  .push-prompt-actions { display: flex; flex-direction: column; gap: 10px; }
+  .push-prompt-actions button { font: inherit; font-size: 1.05rem; font-weight: 800; border-radius: 12px; padding: 14px; cursor: pointer; width: 100%; }
+  .push-prompt-yes { background: var(--green, #1b7a3e); color: #fff; border: 2px solid var(--green, #1b7a3e); }
+  .push-prompt-yes:disabled { opacity: .6; cursor: wait; }
+  .push-prompt-no { background: #fff; color: var(--green-dark, #0c3b1d); border: 2px solid #b9c7be; }
+</style>

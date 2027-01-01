@@ -68,6 +68,7 @@ const GA_ID = 'G-4RGLFML16G';
     function hide() {
       bar.hidden = true;
       document.documentElement.classList.remove('cookie-open');
+      document.dispatchEvent(new Event('cookie-choice')); // the notifications window waits for this
     }
 
     var choice = saved();

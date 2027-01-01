@@ -33,7 +33,7 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <script>
-  import { pushSupported, isIos, isStandalone, existingSubscription, subscribe, unsubscribe } from '../scripts/push';
+  import { pushSupported, isIos, isStandalone, existingSubscription, subscribe, unsubscribe, inAppName, realBrowser, startSignup } from '../scripts/push';
   const stateEl = document.getElementById('push-state')!;
   const actions = document.getElementById('push-actions')!;
   const onBtn = document.getElementById('push-on') as HTMLButtonElement;
@@ -46,6 +46,13 @@ import Layout from '../layouts/Layout.astro';
   function say(html: string) { stateEl.innerHTML = `<p>${html}</p>`; }
 
   async function render() {
+    if (inAppName) {
+      // Facebook, Instagram…: notifications cannot work inside the app; open the real browser first.
+      say(`Μέσα στο ${inAppName === 'εφαρμογή' ? 'αυτή την εφαρμογή' : inAppName} δεν μπορούν να έρθουν ειδοποιήσεις. Άνοιξε τη σελίδα στο <strong>${realBrowser}</strong>.`);
+      actions.hidden = false; offBtn.hidden = true;
+      onBtn.textContent = `Άνοιγμα στο ${realBrowser}`;
+      return;
+    }
     if (!pushSupported) {
       if (isIos && !isStandalone) { say('Για να λαμβάνεις ειδοποιήσεις στο iPhone, πρόσθεσε πρώτα το site στην οθόνη σου.'); iosHelp.hidden = false; return; }
       say('Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις. Δοκίμασε με Chrome, Firefox, Edge ή Safari (νέα έκδοση).');
@@ -60,6 +67,7 @@ import Layout from '../layouts/Layout.astro';
   }
 
   onBtn.addEventListener('click', async () => {
+    if (inAppName) { startSignup(); return; }
     onBtn.disabled = true;
     const r = await subscribe();
     onBtn.disabled = false;

@@ -10,6 +10,8 @@
 //          GET  /api/push/admin/status?id=N   progress of a send
 //          POST /api/push/admin/schedule      save a notification for later ({ body, title, send_at })
 //          GET  /api/push/admin/stats         visitors and page views (worker/stats.js)
+//          GET  /api/push/admin/devices       every subscribed device (type, name, since when)
+//          POST /api/push/admin/device        rename { id, label } or remove { id, remove: true } a device
 //          POST /api/push/admin/delete        delete a scheduled one or a past send ({ kind, id })
 // Cron (every minute, wrangler.jsonc): sends the scheduled notifications whose time has come.
 // Queue: each message sends to up to 40 subscribers (free plan: 50 outgoing requests per invocation).
@@ -55,6 +57,40 @@ function validSubscription(sub) {
   } catch {
     return false;
   }
+}
+
+/** "iPhone · Safari", "Android · Chrome" … from the browser's User-Agent, saved when a device subscribes. */
+function deviceName(ua = '') {
+  const os = /iPad/.test(ua) ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Macintosh|Mac OS X/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : '';
+  const browser = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera'
+    : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return [os, browser].filter(Boolean).join(' · ') || 'Άγνωστη συσκευή';
+}
+
+/** For devices saved before the device type was recorded: a guess from the push service. */
+function deviceFromEndpoint(endpoint) {
+  const host = new URL(endpoint).hostname;
+  if (host.endsWith('push.apple.com')) return 'iPhone/Mac · Safari';
+  if (host.endsWith('mozilla.com')) return 'Firefox';
+  if (host.endsWith('windows.com')) return 'Windows · Edge';
+  return 'Chrome / Android';
+}
+
+/** Sends one notification to one device at once (no queue). */
+async function sendOne(env, sub, msg) {
+  const label = sub.label || sub.device || deviceFromEndpoint(sub.endpoint);
+  const row = await env.DB.prepare(
+    'INSERT INTO sends (kind, title, body, url, total, target, created_at) VALUES (?, ?, ?, ?, 1, ?, ?) RETURNING id',
+  ).bind('single', msg.title, msg.body, msg.url, label, new Date().toISOString()).first();
+  const vapid = { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT };
+  const r = await sendPush({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+    JSON.stringify({ title: msg.title, body: msg.body, url: msg.url || '/' }), vapid);
+  const stmts = [env.DB.prepare('UPDATE sends SET ok = ?, gone = ?, failed = ? WHERE id = ?')
+    .bind(Number(r === 'ok'), Number(r === 'gone'), Number(r === 'failed'), row.id)];
+  if (r === 'gone') stmts.push(env.DB.prepare('DELETE FROM subscriptions WHERE endpoint = ?').bind(sub.endpoint));
+  await env.DB.batch(stmts);
+  return { id: row.id, total: 1, result: r };
 }
 
 /** Creates a send record and queues it in batches of 40 subscribers. Returns { id, total }. */
@@ -112,9 +148,10 @@ async function api(request, env, path) {
     const sub = await readJson(request);
     if (!sub || !validSubscription(sub)) return json({ error: 'Μη έγκυρη εγγραφή.' }, 400);
     await env.DB.prepare(
-      `INSERT INTO subscriptions (endpoint, p256dh, auth, created_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth`,
-    ).bind(sub.endpoint, sub.keys.p256dh, sub.keys.auth, new Date().toISOString()).run();
+      `INSERT INTO subscriptions (endpoint, p256dh, auth, device, created_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, device = excluded.device`,
+    ).bind(sub.endpoint, sub.keys.p256dh, sub.keys.auth, deviceName(request.headers.get('User-Agent') ?? ''),
+      new Date().toISOString()).run();
     return json({ ok: true });
   }
 
@@ -130,16 +167,42 @@ async function api(request, env, path) {
   if (path === '/api/push/admin/info' && method === 'GET') {
     const subscribers = (await env.DB.prepare('SELECT COUNT(*) AS n FROM subscriptions').first()).n;
     const { results: recent } = await env.DB.prepare(
-      'SELECT id, title, body, total, ok, gone, failed, created_at FROM sends ORDER BY id DESC LIMIT 20').all();
+      'SELECT id, title, body, total, ok, gone, failed, target, created_at FROM sends ORDER BY id DESC LIMIT 20').all();
     const { results: scheduled } = await env.DB.prepare(
       'SELECT id, title, body, send_at FROM scheduled ORDER BY send_at').all();
     return json({ subscribers, recent, scheduled });
   }
 
   if (path === '/api/push/admin/send' && method === 'POST') {
-    const msg = message(await readJson(request));
+    const b = await readJson(request);
+    const msg = message(b);
     if (!msg.body) return json({ error: 'Γράψε μήνυμα.' }, 400);
+    if (b?.device_id != null) {
+      const sub = await env.DB.prepare('SELECT endpoint, p256dh, auth, device, label FROM subscriptions WHERE rowid = ?')
+        .bind(Number(b.device_id)).first();
+      if (!sub) return json({ error: 'Η συσκευή δεν υπάρχει πια.' }, 404);
+      return json(await sendOne(env, sub, msg));
+    }
     return json(await startSend(env, msg));
+  }
+
+  if (path === '/api/push/admin/devices' && method === 'GET') {
+    const { results } = await env.DB.prepare(
+      'SELECT rowid AS id, endpoint, device, label, created_at FROM subscriptions ORDER BY rowid DESC').all();
+    return json({ devices: results.map((d) => ({ ...d, device: d.device || deviceFromEndpoint(d.endpoint) })) });
+  }
+
+  if (path === '/api/push/admin/device' && method === 'POST') {
+    const b = await readJson(request);
+    const id = Number(b?.id);
+    if (!Number.isInteger(id)) return json({ error: 'Λάθος αίτημα.' }, 400);
+    if (b.remove === true) {
+      await env.DB.prepare('DELETE FROM subscriptions WHERE rowid = ?').bind(id).run();
+    } else {
+      const label = String(b?.label ?? '').trim().slice(0, 40) || null;
+      await env.DB.prepare('UPDATE subscriptions SET label = ? WHERE rowid = ?').bind(label, id).run();
+    }
+    return json({ ok: true });
   }
 
   if (path === '/api/push/admin/schedule' && method === 'POST') {
